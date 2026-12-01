@@ -108,9 +108,12 @@ const states: State[] = [
         name: "running",
         edges: [status, times, "p.map-later", "table.commands"],
         link: (s) => s.running,
+        // Forty suites into the open test run, so the shot shows a terminal filling up
         reach: async (page) => {
             await openRowDrawn(page);
-            await page.waitForTimeout(2_000);
+            await page
+                .locator("tr.cmd-detail:not([hidden]) .term-out .line", { hasText: "suite 40 " })
+                .waitFor();
         },
     },
     {

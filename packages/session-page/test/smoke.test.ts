@@ -22,7 +22,6 @@ import { buildPage } from "../src/build.ts";
 import { copy } from "../src/copy.ts";
 import { formatUsdc } from "../src/format.ts";
 import { isSignature } from "../src/payload.ts";
-import { COPIED_MS } from "../src/render/controls.ts";
 import { findLauncher, findOtherLaunchers, type Launcher } from "../src/testing/browser.ts";
 import { base58, makeScenarios, sampleTx, type Scenario } from "../src/testing/fixtures.ts";
 import { startFakeRoute, type FakeRoute } from "../src/testing/route.ts";
@@ -113,8 +112,6 @@ const TEXT = "rgb(237, 237, 237)";
 const MUTED = "rgb(161, 161, 161)";
 const LINE = "rgb(38, 38, 38)";
 const FONTS = ["15px Manrope", "600 15px Manrope", '200 32px "Lexend Deca"', '13px "Obel Mono"'];
-// The copy button's flash and a margin
-const AFTER_COPIED_MS = COPIED_MS + 500;
 
 interface Ring {
     focused: string;
@@ -238,9 +235,24 @@ describe.runIf(launcher !== null)(`in a headless browser (${launcher?.label ?? "
 
     it("drops the key from the address and asks once at open", async () => {
         const s = scenarios["ended-full"];
-        const o = await open(browser, linkOf(route, s));
+        const o = await open(browser, linkOf(route, s), {}, async (page) => {
+            await page.clock.install();
+            // Counted as the page calls fetch, so an ask still on the wire is counted too
+            await page.addInitScript(() => {
+                const w = window as unknown as { asks: string[] };
+                w.asks = [];
+                const send = window.fetch.bind(window);
+                window.fetch = (input, init) => {
+                    w.asks.push(`${init?.method ?? "GET"} ${String(input)}`);
+                    return send(input, init);
+                };
+            });
+        });
         await endedView(o.page);
-        await o.page.waitForLoadState("networkidle");
+        // Longer than any wait between asks, so an ask a timer would send again has been sent
+        await o.page.clock.runFor("10:00");
+        const asks = await o.page.evaluate(() => (window as unknown as { asks: string[] }).asks);
+        expect(asks).toEqual([`POST /v1/s/${s.id}`]);
         const href = await o.page.evaluate(() => location.href);
         expect(href).toBe(`${route.origin}/s/${s.id}`);
         expect(href).not.toContain("#");
@@ -609,12 +621,13 @@ describe.runIf(launcher !== null)(`in a headless browser (${launcher?.label ?? "
         const { page } = o;
         await page.locator("tr.cmd-row").first().waitFor({ state: "visible" });
         expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
-        const copyButton = page.locator("tr.cmd-detail:not([hidden]) .term-head .copy-output");
-        await copyButton.tap();
-        await page.waitForTimeout(AFTER_COPIED_MS);
-        expect(
-            (await colours(page, "tr.cmd-detail:not([hidden]) .term-head .copy-output")).color,
-        ).toBe(MUTED);
+        const copyOutput = "tr.cmd-detail:not([hidden]) .term-head .copy-output";
+        await page.locator(copyOutput).tap();
+        // The flash says how the copy went, then the button comes back to rest
+        const flash = ".is-copied, .is-partial, .is-failed";
+        await page.locator(`${copyOutput}:is(${flash})`).waitFor();
+        await page.locator(`${copyOutput}:not(${flash})`).waitFor();
+        expect((await colours(page, copyOutput)).color).toBe(MUTED);
         const toggle = page.locator('tr.cmd-row[data-seq="6"] .cmd-toggle');
         await toggle.tap();
         expect(await toggle.getAttribute("aria-expanded")).toBe("false");
