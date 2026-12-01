@@ -14,6 +14,7 @@ export default defineConfig({
                         "packages/*/src/**/*.test.ts",
                         "packages/*/test/**/*.test.ts",
                         "packages/site/**/*.test.ts",
+                        "eslint/*.test.js",
                     ],
                     exclude: [...site, "packages/site/test/**"],
                     sequence: { groupOrder: 0 },

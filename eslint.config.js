@@ -1,5 +1,6 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
+import testHonesty from "./eslint/test-honesty.js";
 
 const textOnly = "The session page sets text only, so nothing it shows is HTML.";
 const siteTextOnly = "The site renders text only, so nothing it shows is HTML.";
@@ -103,4 +104,5 @@ export default tseslint.config(
         ],
         rules: { "@typescript-eslint/ban-ts-comment": "off" },
     },
+    ...testHonesty.configs.recommended,
 );
