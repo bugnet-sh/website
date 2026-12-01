@@ -21,6 +21,19 @@ let browser: Browser;
 let site: Site;
 let fake: ChildProcess;
 
+// The fake prints its address once it listens, and a fake that exits first fails the run
+function listening(child: ChildProcess): Promise<void> {
+    return new Promise((ready, fail) => {
+        let said = "";
+        child.once("error", fail);
+        child.once("exit", (code) => fail(new Error(`fake stats exited with ${code}`)));
+        child.stdout?.on("data", (chunk: Buffer) => {
+            said += chunk.toString();
+            if (said.includes("fake stats on")) ready();
+        });
+    });
+}
+
 async function freePort(): Promise<number> {
     const probe = createServer();
     await new Promise<void>((done) => probe.listen(0, "127.0.0.1", done));
@@ -36,17 +49,10 @@ beforeAll(async () => {
     fake = spawn(join(root, "..", "..", "node_modules", ".bin", "tsx"), ["scripts/fake-stats.ts"], {
         cwd: root,
         env: { ...process.env, STATS_PORT: String(port) },
-        stdio: "ignore",
+        stdio: ["ignore", "pipe", "ignore"],
         detached: true,
     });
-    for (let tries = 0; tries < 100; tries++) {
-        const up = await fetch(`http://127.0.0.1:${port}/api/stats`).then(
-            () => true,
-            () => false,
-        );
-        if (up) break;
-        await new Promise((done) => setTimeout(done, 100));
-    }
+    await listening(fake);
     site = await serveSite(join(root, "out"), port);
     try {
         browser = await chromium.launch();
@@ -85,6 +91,16 @@ async function open(width: number, scenario = "normal", path = "/stats/"): Promi
     await page.goto(`${site.url}${path}`);
     if (path === "/stats/") await page.locator("time").first().waitFor();
     return { page, problems };
+}
+
+// Loaded once the fonts are in and no price, server list or diagram still says it is loading
+async function settled(page: Page): Promise<void> {
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page
+        .locator("[aria-busy], [data-drawing]")
+        .or(page.getByText("Loading servers", { exact: true }))
+        .first()
+        .waitFor({ state: "detached" });
 }
 
 const left = (page: Page, selector: string) =>
@@ -149,7 +165,7 @@ describe.skipIf(!existsSync(join(root, "out", "headers.txt")))("content pages in
         it(`are quiet and fit at ${width}`, async () => {
             for (const path of pages) {
                 const { page, problems } = await open(width, "normal", path);
-                await page.waitForLoadState("networkidle");
+                await settled(page);
                 const wide = await page.evaluate(() => document.documentElement.scrollWidth);
                 expect(wide, path).toBeLessThanOrEqual(width);
                 if (width === 1440) {
