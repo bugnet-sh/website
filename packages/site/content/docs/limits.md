@@ -20,6 +20,9 @@ Your agent quotes the exact price before you approve.
 | ---------------------------- | --------------------------------------- |
 | A tool call                  | Answers within 45 seconds               |
 | A quote                      | Valid for 10 minutes                    |
+| One payment, CPU sandbox     | Up to 120 minutes                       |
+| One payment, GPU sandbox     | 10 minutes                              |
+| An extension                 | 10 minutes                              |
 | An unpaid order              | Expires after 15 minutes                |
 | A paid order with no sandbox | Refunded after 30 minutes               |
 | A transfer link              | Valid for 10 minutes, used once         |

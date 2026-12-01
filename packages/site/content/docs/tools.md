@@ -10,8 +10,8 @@ Your agent calls these tools on Bugnet's MCP server. Three cost money: `bugnet_s
 | Tool                      | What it does                                                            | Cost | Asks you |
 | ------------------------- | ----------------------------------------------------------------------- | ---- | -------- |
 | `bugnet_assess`           | Checks a repo, model or script and says if a sandbox fits, and why      | Free | No       |
-| `bugnet_quote`            | Prices the sandbox sizes that fit the work                              | Free | No       |
-| `bugnet_start`            | Pays for a sandbox and starts it                                        | Paid | Always   |
+| `bugnet_quote`            | Prices the sandbox sizes that fit the work, and the minutes it needs    | Free | No       |
+| `bugnet_start`            | Pays for a sandbox and its minutes in one payment, and starts it        | Paid | Always   |
 | `bugnet_redeem`           | Finishes an order paid at its pay link: starts the sandbox or adds time | Free | No       |
 | `bugnet_status`           | Shows the state, time left, extension prices and where the repo is      | Free | No       |
 | `bugnet_fetch_source`     | Puts the GitHub repo from the quote into the sandbox                    | Free | No       |
@@ -31,7 +31,7 @@ Your agent calls these tools on Bugnet's MCP server. Three cost money: `bugnet_s
 | `bugnet_secret_put_grant` | Lets the bridge add sealed secrets; agents never call it                | Free | No       |
 | `bugnet_x402_find`        | Finds a pay-per-call x402 API for a missing API key                     | Free | No       |
 | `bugnet_x402_budget`      | Funds and sets limits for x402 calls from the sandbox                   | Paid | Always   |
-| `bugnet_extend`           | Pays for more time                                                      | Paid | Always   |
+| `bugnet_extend`           | Pays for more time when the work runs over                              | Paid | Always   |
 | `bugnet_stop`             | Deletes the sandbox and everything in it                                | Free | No       |
 
 "Always" means the tool is marked for a person's approval. Claude Code asks before every call to
@@ -68,8 +68,8 @@ stateDiagram-v2
 4. **Starting.** `bugnet_redeem`, the bridge after it pays from the pay.sh wallet or a wallet file,
    or `bugnet_start` itself after Claude Code's pay prompt, starts the sandbox. A sandbox that fails
    before it is ready is refunded in full.
-5. **Running.** Paid time starts when the sandbox is ready. `bugnet_extend` adds time, paid as a new
-   order.
+5. **Running.** Paid time starts when the sandbox is ready and lasts the minutes paid for.
+   `bugnet_extend` adds time, paid as a new order.
 6. **Deleted.** `bugnet_stop` or the deadline deletes the sandbox and everything in it. The session
    page stays for 48 hours.
 
@@ -86,12 +86,14 @@ and why:
 
 It returns short findings and a price, never the files it read. `bugnet_quote` prices the sandbox
 sizes that fit the work. Both are free and allow 12 calls a minute per IP address together, in
-bursts of up to 10.
+bursts of up to 10. Both take your agent's estimate of the task in minutes, `expectedMinutes`, and
+price it as [one payment](/docs/paying/#one-payment-for-longer-work) where a server sells it.
 
 ## Starting and paying {#starting-and-paying}
 
 - `bugnet_start` takes `confirmPriceUsd`, the price your agent told you, and refuses any other
-  price. It answers with a payment step, or, once paid, with the started sandbox.
+  price. With `minutes`, it buys that many minutes in one payment, and `confirmPriceUsd` is their
+  price from the quote. It answers with a payment step, or, once paid, with the started sandbox.
 - In Claude Code without the bridge, `bugnet_start`, `bugnet_extend` and `bugnet_x402_budget` show
   the pay link as Claude Code's own prompt, and go on once you pay.
 - `bugnet_redeem` takes the order and its claim after a link payment, or after a pay prompt that

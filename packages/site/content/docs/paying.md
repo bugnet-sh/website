@@ -42,6 +42,8 @@ sequenceDiagram
 ## Steps {#steps}
 
 1. Your agent tells you the size and the price, from the free `bugnet_assess` or `bugnet_quote`.
+   For longer work, the price can cover its whole estimate in
+   [one payment](#one-payment-for-longer-work).
 2. It calls `bugnet_start` with that price as `confirmPriceUsd`, and you approve the call.
 3. Bugnet answers with a payment step: an order, its pay link on `pay.bugnet.sh`, and a claim that
    lets your agent use the order once it is paid. In Claude Code without the bridge, the pay link
@@ -63,7 +65,8 @@ person to ask.
 
 The call carries `confirmPriceUsd`, the price your agent told you, so you see it in the prompt.
 Bugnet refuses the call, before any order exists, if that price is not the exact price of the size
-your agent picked. So approving means "yes, pay this exact amount for this sandbox".
+your agent picked, or of the window it buys. So approving means "yes, pay this exact amount for this
+sandbox".
 
 > [!TIP]
 > Other clients ask according to their own tool approval settings, so keep approval on for the
@@ -148,6 +151,26 @@ day.
 
 A small sandbox for ten minutes costs from under a cent to a few cents, depending on the server.
 Each server's current prices are on [Cloud](/cloud/).
+
+## One payment for longer work {#one-payment-for-longer-work}
+
+Your agent passes its estimate of the task in minutes to `bugnet_assess` or `bugnet_quote`. The
+quote then prices a window, the whole estimate in one payment, next to each size whose server sells
+one:
+
+```text
+60 min in one payment: $0.019855
+```
+
+That is small-10m on 2026-12-01: one payment and one approval for 60 minutes, where paying 10
+minutes at a time takes six.
+
+- A window is the estimate rounded up to whole 10-minute blocks, and at most the longest window a
+  server can take now. [Limits](/docs/limits/#time) has the longest.
+- `bugnet_start` with `minutes` buys the window, and `confirmPriceUsd` is the window's price.
+- For work past the longest window, the quote names the extensions it needs after the window.
+- Your agent buys its best estimate, not a padded one, and extends with `bugnet_extend` only if the
+  work runs over.
 
 ## Order times {#order-times}
 
