@@ -46,8 +46,9 @@ sequenceDiagram
    up to the longest window.
 2. It calls `bugnet_start` with that price as `confirmPriceUsd`, and you approve the call.
 3. Bugnet answers with a payment step: an order, its pay link on `pay.bugnet.sh`, and a claim that
-   lets your agent use the order once it is paid. In Claude Code without the bridge, the pay link
-   shows as [Claude Code's own prompt](#the-pay-prompt-in-claude-code) instead.
+   lets your agent use the order once it is paid. In Claude Code, the pay link shows as
+   [Claude Code's own prompt](#the-pay-prompt-in-claude-code) instead, unless the bridge pays it
+   from this computer.
 4. You pay the order: in Claude Code's prompt, by link, from the pay.sh wallet, or from a wallet
    file.
 5. Your agent calls the free `bugnet_redeem` with the order and its claim, and Bugnet starts the
@@ -74,8 +75,9 @@ sandbox".
 
 ## The pay prompt in Claude Code {#the-pay-prompt-in-claude-code}
 
-In Claude Code without the bridge, `bugnet_start`, `bugnet_extend` and `bugnet_x402_budget` show
-the pay link as Claude Code's own prompt.
+In Claude Code, `bugnet_start`, `bugnet_extend` and `bugnet_x402_budget` show the pay link as
+Claude Code's own prompt. Through the bridge, the prompt shows when
+[the bridge does not pay](#when-the-bridge-does-not-pay).
 
 1. Approve the paid call.
 2. Open the link in the prompt.
@@ -86,8 +88,8 @@ adds the time or opens the x402 allowance.
 
 - The call waits for the payment up to the time in [Limits](/docs/limits/#time).
 - If the prompt closes before the payment lands, do not pay again. Your agent calls
-  `bugnet_redeem` with the order and its claim, which shows the prompt again and finishes the
-  order once it is paid.
+  `bugnet_redeem` with the order and its claim, which finishes the order once it is paid. Without
+  the bridge, it shows the prompt again.
 
 ## Paying by link {#paying-by-link}
 
@@ -108,8 +110,8 @@ With the `bugnet-wallet` plugin, the [bridge](/docs/install/#bridge) or Claude D
 pays the order with [`pay`](https://pay.sh) on your computer, then finishes the order. It pays only
 links on `pay.bugnet.sh`, only on Solana mainnet, and never more than the price you approved.
 
-Without the pay.sh wallet or a wallet file, the bridge opens the pay link in your client when the
-client can open links, and waits up to 10 minutes for you to pay.
+When `pay` does not pay, you pay the same order at
+[its pay link](#when-the-bridge-does-not-pay).
 
 ## Paying from a wallet file {#paying-from-a-wallet-file}
 
@@ -122,6 +124,29 @@ mainnet, paid to one of Bugnet's wallets, and within the price you approved, the
 and what is left of the daily cap. It builds the transfer itself. A payment that fails a check is
 not signed, and you get the pay link or the payment step back.
 [Before you pay](/docs/before-you-pay/#paying-from-a-wallet-file) sets it up.
+
+## When the bridge does not pay {#when-the-bridge-does-not-pay}
+
+The bridge leaves an order unpaid when you cancel Touch ID or leave it unanswered, when the wallet
+holds too little USDC, when a cap or one of its checks stops the payment, or when Payments refuses
+it. Without `pay` or a wallet file, it pays nothing. You then pay the same order at its pay link,
+until it expires:
+
+- When the wallet tried, a line says why it did not pay.
+- Claude Code shows the link as [its own prompt](#the-pay-prompt-in-claude-code). Other clients
+  get the link for your agent to show you, and `bugnet_redeem` goes on once you pay.
+- Calling the same tool again with the same terms gives the same order and link, never a second
+  order or a second Touch ID.
+
+With `pay_open_browser`, set in `~/.config/bugnet/mcp.toml`, the bridge also opens the pay page in
+your browser, once per order: at once in a client that gets the link, and in Claude Code only when
+the prompt is still unanswered after 15 seconds.
+
+| `pay_open_browser`    | Opens the pay page                           |
+| --------------------- | -------------------------------------------- |
+| `"auto"`, the default | Only at a Mac desktop, not over SSH or in CI |
+| `true`                | Wherever `open` or `xdg-open` exists         |
+| `false`               | Never                                        |
 
 ## The claim {#the-claim}
 

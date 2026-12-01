@@ -217,9 +217,8 @@ pay.
 Nothing more to approve. The bridge pays from the wallet file, within your caps.
 
 The bridge pays only links on `pay.bugnet.sh`, only on Solana mainnet, and never more than the price
-you approved. A payment over your caps is not signed, and you get the pay link instead. If neither
-way is set up, the bridge opens the pay link in your client when the client can open links, and
-waits up to 10 minutes for you to pay there.
+you approved. A payment over your caps is not signed. When neither wallet pays, or neither is set
+up, you pay the order at [its pay link](/docs/paying/#when-the-bridge-does-not-pay).
 
 ## 7. The sandbox starts {#the-sandbox-starts}
 

@@ -256,8 +256,9 @@ for a payment step. You only need it for these:
   [Before you pay](/docs/before-you-pay/#paying-from-a-wallet-file) sets it up.
 - **Clients that only run local servers.**
 
-Without either, the bridge opens the pay link in your client when the client can open links, and
-waits up to 10 minutes for you to pay.
+When neither wallet pays, or neither is set up, you pay the order at
+[its pay link](/docs/paying/#when-the-bridge-does-not-pay), which Claude Code shows as its own
+prompt.
 
 Use the bridge instead of the URL, not both, or every tool shows up twice. It needs Node 20.19.3
 or newer.
