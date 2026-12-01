@@ -54,7 +54,7 @@ stateDiagram-v2
     Unpaid --> Expired: 15 min unpaid
     Unpaid --> Paid: you pay
     Paid --> Refunded: unused 30 min
-    Paid --> Starting: bugnet_redeem
+    Paid --> Starting: bugnet_start or bugnet_redeem
     Starting --> Refunded: fails to start
     Starting --> Running: ready
     Running --> Deleted: bugnet_stop or deadline
@@ -65,8 +65,9 @@ stateDiagram-v2
 2. **Unpaid.** `bugnet_start` makes an order with a pay link. It expires after 15 minutes, and
    nothing is charged.
 3. **Paid.** You paid the order. If no sandbox starts from it within 30 minutes, it is refunded.
-4. **Starting.** `bugnet_redeem`, or the bridge after it pays from the pay.sh wallet or a wallet
-   file, starts the sandbox. A sandbox that fails before it is ready is refunded in full.
+4. **Starting.** `bugnet_redeem`, the bridge after it pays from the pay.sh wallet or a wallet file,
+   or `bugnet_start` itself after Claude Code's pay prompt, starts the sandbox. A sandbox that fails
+   before it is ready is refunded in full.
 5. **Running.** Paid time starts when the sandbox is ready. `bugnet_extend` adds time, paid as a new
    order.
 6. **Deleted.** `bugnet_stop` or the deadline deletes the sandbox and everything in it. The session
@@ -91,8 +92,10 @@ bursts of up to 10.
 
 - `bugnet_start` takes `confirmPriceUsd`, the price your agent told you, and refuses any other
   price. It answers with a payment step, or, once paid, with the started sandbox.
-- `bugnet_redeem` takes the order and its claim after a link payment. For more time it also takes
-  the sandbox's handle.
+- In Claude Code without the bridge, `bugnet_start`, `bugnet_extend` and `bugnet_x402_budget` show
+  the pay link as Claude Code's own prompt, and go on once you pay.
+- `bugnet_redeem` takes the order and its claim after a link payment, or after a pay prompt that
+  closed before the payment landed. For more time it also takes the sandbox's handle.
 - `bugnet_extend` buys more time at the prices `bugnet_status` shows, paid the same way as a start.
 
 [Paying](/docs/paying/) has the whole flow.

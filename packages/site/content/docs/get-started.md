@@ -201,6 +201,10 @@ charged.
    page with a browser wallet.
 3. Tell your agent you paid.
 
+With the URL entry from step 1, Claude Code shows the pay link as
+[its own prompt](/docs/paying/#the-pay-prompt-in-claude-code) instead, which closes itself once you
+pay.
+
 ### From the pay.sh wallet {#pay-from-the-wallet}
 
 1. Approve the payment with Touch ID when `pay` asks.
@@ -218,9 +222,10 @@ waits up to 10 minutes for you to pay there.
 
 ## 7. The sandbox starts {#the-sandbox-starts}
 
-After a link payment, your agent calls `bugnet_redeem` with the order and its claim. When the bridge
-pays, from the pay.sh wallet or a wallet file, it finishes the order itself. `bugnet_redeem` is free
-and asks for no approval, because your wallet signature was the payment approval.
+After a link payment, your agent calls `bugnet_redeem` with the order and its claim. After Claude
+Code's pay prompt, `bugnet_start` goes on by itself. When the bridge pays, from the pay.sh wallet or
+a wallet file, it finishes the order itself. `bugnet_redeem` is free and asks for no approval,
+because your wallet signature was the payment approval.
 
 Bugnet starts a fresh sandbox, and your agent gets two things:
 
@@ -286,8 +291,9 @@ The page is read-only, and anyone with the full link can read it.
 3. Pay the same way as in step 6.
 
 `bugnet_status` shows the time left and what more time costs. `bugnet_extend` is paid and asks you
-every time, like `bugnet_start`. After a link payment the agent finishes it with `bugnet_redeem`.
-Extend before the deadline: an ended sandbox cannot get more time.
+every time, like `bugnet_start`. After a link payment the agent finishes it with `bugnet_redeem`;
+after Claude Code's pay prompt, `bugnet_extend` goes on by itself. Extend before the deadline: an
+ended sandbox cannot get more time.
 
 ## 12. Stop {#stop}
 

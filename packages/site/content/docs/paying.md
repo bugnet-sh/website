@@ -17,16 +17,22 @@ sequenceDiagram
     Agent->>You: approval prompt
     You->>Agent: approve
     Agent->>Bugnet: bugnet_start
-    Bugnet-->>Agent: order, pay link, claim
-    alt By link
+    alt Pay prompt in Claude Code
+        Bugnet-->>You: pay link in a prompt
+        You->>Pay: pay in your wallet
+        Bugnet->>Pay: sees the payment
+    else By link
+        Bugnet-->>Agent: order, pay link, claim
         You->>Pay: pay in your wallet
         You->>Agent: I paid
         Agent->>Bugnet: bugnet_redeem
     else From the pay.sh wallet
+        Bugnet-->>Agent: order, pay link, claim
         You->>Agent: Touch ID
         Agent->>Pay: the bridge pays
         Agent->>Bugnet: the bridge finishes
     else From a wallet file
+        Bugnet-->>Agent: order, pay link, claim
         Agent->>Pay: the bridge pays
         Agent->>Bugnet: the bridge finishes
     end
@@ -38,10 +44,12 @@ sequenceDiagram
 1. Your agent tells you the size and the price, from the free `bugnet_assess` or `bugnet_quote`.
 2. It calls `bugnet_start` with that price as `confirmPriceUsd`, and you approve the call.
 3. Bugnet answers with a payment step: an order, its pay link on `pay.bugnet.sh`, and a claim that
-   lets your agent use the order once it is paid.
-4. You pay the order: by link, from the pay.sh wallet, or from a wallet file.
+   lets your agent use the order once it is paid. In Claude Code without the bridge, the pay link
+   shows as [Claude Code's own prompt](#the-pay-prompt-in-claude-code) instead.
+4. You pay the order: in Claude Code's prompt, by link, from the pay.sh wallet, or from a wallet
+   file.
 5. Your agent calls the free `bugnet_redeem` with the order and its claim, and Bugnet starts the
-   sandbox.
+   sandbox. After Claude Code's prompt, `bugnet_start` starts it in the same call.
 
 `bugnet_redeem` asks for no approval, because your wallet signature was the payment approval.
 More time with `bugnet_extend` is paid the same way, and `bugnet_redeem` then also takes the
@@ -60,6 +68,23 @@ your agent picked. So approving means "yes, pay this exact amount for this sandb
 > [!TIP]
 > Other clients ask according to their own tool approval settings, so keep approval on for the
 > tools marked "Always" on [Tools](/docs/tools/).
+
+## The pay prompt in Claude Code {#the-pay-prompt-in-claude-code}
+
+In Claude Code without the bridge, `bugnet_start`, `bugnet_extend` and `bugnet_x402_budget` show
+the pay link as Claude Code's own prompt.
+
+1. Approve the paid call.
+2. Open the link in the prompt.
+3. Pay on the page, as in [Paying by link](#paying-by-link).
+
+The prompt closes itself once the payment lands, and the same call goes on: it starts the sandbox,
+adds the time or opens the x402 allowance.
+
+- The call waits for the payment up to 5 minutes, and stops 1 minute before the order expires.
+- If the prompt closes before the payment lands, do not pay again. Your agent calls
+  `bugnet_redeem` with the order and its claim, which shows the prompt again and finishes the
+  order once it is paid.
 
 ## Paying by link {#paying-by-link}
 
