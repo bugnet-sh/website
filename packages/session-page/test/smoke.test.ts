@@ -809,22 +809,19 @@ describe.runIf(launcher !== null)(`in a headless browser (${launcher?.label ?? "
             await collect();
         }
 
-        const txs: string[] = [];
-        for (const { href, rel, target } of links) {
-            expect(rel.split(/\s+/), href).toContain("noreferrer");
-            const tx = explorer.exec(href)?.[1];
-            if (tx === undefined) {
-                expect(ownLinks, href).toContain(href);
-                continue;
-            }
-            expect(isSignature(tx), href).toBe(true);
+        for (const { href, rel } of links) expect(rel.split(/\s+/), href).toContain("noreferrer");
+        const toExplorer = links.filter((l) => explorer.test(l.href));
+        for (const { href } of links.filter((l) => !explorer.test(l.href))) {
+            expect(ownLinks, href).toContain(href);
+        }
+        for (const { href, target } of toExplorer) {
+            expect(isSignature(explorer.exec(href)![1]!), href).toBe(true);
             expect(target, href).toBe("_blank");
-            txs.push(tx);
         }
         expect(new Set(links.map((l) => l.href).filter((h) => ownLinks.includes(h)))).toEqual(
             new Set(ownLinks),
         );
-        expect(txs.length).toBeGreaterThan(0);
+        expect(toExplorer.length).toBeGreaterThan(0);
         await expectClean(o);
     }, 60_000);
 });

@@ -49,6 +49,41 @@ function calls(r: SessionRecord): X402Event[] {
 const isSettling = (e: X402Event) =>
     MONEY_STATUSES.includes(e.status) && e.resolved === null && !e.resent;
 
+// The commands a scenario's first answer lists, running or ended
+function commandsOf(scenario: Scenario): string[] {
+    if (scenario.gets[0]!.body === null) return [];
+    const body = parsed(scenario);
+    if (body.state === "running") return body.snapshot.jobs.map((j) => j.command ?? "");
+    if (body.state === "ended") return body.record.jobs.map((j) => j.command ?? "");
+    return [];
+}
+
+function labelsOf(scenario: Scenario): string[] {
+    if (scenario.gets[0]!.body === null) return [];
+    const body = parsed(scenario);
+    return body.state === "ended" ? labels(body.record) : [];
+}
+
+// Where each scenario carries its sentinel: anywhere it sends, in a command, in an event's label
+const marks: { name: ScenarioName; sent: boolean; command: boolean; label: boolean }[] = [
+    { name: "ended-full", sent: true, command: true, label: true },
+    { name: "ended-pending", sent: true, command: true, label: true },
+    { name: "ended-output-expired", sent: true, command: true, label: true },
+    { name: "ended-partial", sent: true, command: true, label: true },
+    { name: "ended-empty", sent: true, command: false, label: false },
+    { name: "ended-crowded", sent: true, command: true, label: true },
+    { name: "ended-hostile", sent: true, command: true, label: true },
+    { name: "ended-x402", sent: true, command: true, label: true },
+    { name: "ended-x402-settling", sent: true, command: true, label: true },
+    { name: "ended-x402-kept", sent: true, command: true, label: true },
+    { name: "ended-x402-reconcile", sent: true, command: true, label: true },
+    { name: "running", sent: true, command: true, label: false },
+    { name: "expired", sent: false, command: false, label: false },
+    { name: "too-new", sent: true, command: false, label: false },
+    { name: "rate-limited", sent: false, command: false, label: false },
+    { name: "deletable", sent: true, command: true, label: true },
+];
+
 // The sums of x402 spec 8.6's check, counted by its money rules
 function balance(r: SessionRecord) {
     let paidIn = 0;
@@ -86,39 +121,22 @@ describe("makeScenarios", () => {
         expect(again["ended-full"].key).toBe(scenarios["ended-full"].key);
     });
 
-    it("marks a command and a label of each scenario with its sentinel", () => {
-        for (const s of Object.values(scenarios)) {
-            const sentinel = `zz-sample-${s.kind}`;
-            const wire = JSON.stringify({ gets: s.gets, live: s.live });
-            if (s.kind === "expired" || s.kind === "rate-limited") {
-                expect(wire, s.kind).not.toContain("zz-sample");
-                continue;
-            }
-            expect(wire, s.kind).toContain(sentinel);
-        }
-        for (const name of Object.keys(scenarios) as ScenarioName[]) {
-            const sentinel = `zz-sample-${name}`;
-            if (scenarios[name].gets[0]!.body === null) continue;
-            const body = parsed(scenarios[name]);
-            if (body.state === "running") {
-                expect(body.snapshot.jobs.some((j) => j.command?.includes(sentinel))).toBe(true);
-            }
-            if (body.state !== "ended") continue;
-            const r = body.record;
-            if (r.jobs.length > 0) {
-                expect(
-                    r.jobs.some((j) => j.command?.includes(sentinel)),
-                    name,
-                ).toBe(true);
-            }
-            if (labels(r).length > 0) {
-                expect(
-                    labels(r).some((l) => l.includes(sentinel)),
-                    name,
-                ).toBe(true);
-            }
-        }
+    it("lists every scenario once in the sentinel table", () => {
+        expect(marks.map((m) => m.name).sort()).toEqual(Object.keys(scenarios).sort());
     });
+
+    it.each(marks)(
+        "marks $name with its sentinel where the table says",
+        ({ name, sent, command, label }) => {
+            const s = scenarios[name];
+            const sentinel = `zz-sample-${name}`;
+            const wire = JSON.stringify({ gets: s.gets, live: s.live });
+            expect(wire.includes("zz-sample")).toBe(sent);
+            expect(wire.includes(sentinel)).toBe(sent);
+            expect(commandsOf(s).some((c) => c.includes(sentinel))).toBe(command);
+            expect(labelsOf(s).some((l) => l.includes(sentinel))).toBe(label);
+        },
+    );
 
     it("lists every sentinel, id, key and long command or host for the dist check", () => {
         const strings = sampleStrings(scenarios);
@@ -128,10 +146,11 @@ describe("makeScenarios", () => {
             expect(strings).toContain(s.key);
         }
         const full = record("ended-full");
-        for (const j of full.jobs) {
-            if ((j.command ?? "").length >= 12) expect(strings).toContain(j.command);
-        }
-        for (const l of labels(full)) if (l.length >= 12) expect(strings).toContain(l);
+        const longCommands = full.jobs.map((j) => j.command ?? "").filter((c) => c.length >= 12);
+        const longLabels = labels(full).filter((l) => l.length >= 12);
+        expect(longCommands.length).toBeGreaterThan(0);
+        expect(longLabels.length).toBeGreaterThan(0);
+        for (const text of [...longCommands, ...longLabels]) expect(strings).toContain(text);
         expect(strings.every((s) => s.length >= 12)).toBe(true);
     });
 
@@ -355,8 +374,14 @@ describe("the x402 scenarios", () => {
                 expect(e, name).toHaveProperty("count", 1);
                 expect(e, name).toHaveProperty("reason");
                 expect(e, name).toHaveProperty("resolved");
-                if (e.tx !== undefined) expect(e.resolved, name).toBe("paid");
             }
+            // Only a paid call carries a transaction
+            const withTx = rows.filter((e) => e.tx !== undefined);
+            expect(withTx.length, name).toBeGreaterThan(0);
+            expect(
+                withTx.filter((e) => e.resolved !== "paid"),
+                name,
+            ).toEqual([]);
         }
     });
 });
