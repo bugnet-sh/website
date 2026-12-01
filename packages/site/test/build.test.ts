@@ -146,10 +146,6 @@ describe("next build", () => {
                 ),
                 ...[...doc.querySelectorAll("script[src]")].map((s) => s.getAttribute("src")),
             ];
-            const canonical = doc.querySelector("link[rel=canonical]")?.getAttribute("href");
-            if (!/^(404|_not-found)/.test(file)) {
-                expect(canonical, file).toBe(`https://bugnet.sh${urlPath(file)}`);
-            }
             expect(urls.length, file).toBeGreaterThan(0);
             for (const url of urls) {
                 expect(url, file).not.toMatch(/^(https?:)?\/\//i);
@@ -158,6 +154,16 @@ describe("next build", () => {
                     "https://bugnet.sh",
                 );
             }
+        }
+    });
+
+    it("points every page but the not-found ones at its own canonical URL", async () => {
+        const pages = html().filter((file) => !/^(404|_not-found)/.test(file));
+        expect(pages.length).toBeGreaterThan(5);
+        for (const file of pages) {
+            const doc = await page(file);
+            const canonical = doc.querySelector("link[rel=canonical]")?.getAttribute("href");
+            expect(canonical, file).toBe(`https://bugnet.sh${urlPath(file)}`);
         }
     });
 
@@ -303,6 +309,7 @@ describe("next build", () => {
 
     it("links only to files and anchors that exist", async () => {
         let checked = 0;
+        const anchors: { link: string; target: string; id: string }[] = [];
         for (const file of html()) {
             const doc = await page(file);
             for (const a of doc.querySelectorAll("a[href^='/']")) {
@@ -315,12 +322,16 @@ describe("next build", () => {
                 expect(files, `${file}: ${href}`).toContain(target);
                 if (hash.length > 1 && target.endsWith(".html")) {
                     const id = decodeURIComponent(hash.slice(1));
-                    expect([...(await idsOf(target))], `${file}: ${href}`).toContain(id);
+                    anchors.push({ link: `${file}: ${href}`, target, id });
                 }
                 checked++;
             }
         }
         expect(checked).toBeGreaterThan(20);
+        expect(anchors.length).toBeGreaterThan(0);
+        for (const { link, target, id } of anchors) {
+            expect([...(await idsOf(target))], link).toContain(id);
+        }
     });
 
     it("ships llms.txt, llms-full.txt and each docs page as Markdown, as the docs give them", async () => {
@@ -338,6 +349,7 @@ describe("next build", () => {
         const texts = files.filter((f) => /^(llms(-full)?\.txt|docs\/[^/]+\.md)$/.test(f));
         expect(texts).toHaveLength(docs.length + 2);
         let checked = 0;
+        const anchors: { link: string; target: string; id: string }[] = [];
         for (const file of texts) {
             for (const [url] of (await read(file)).matchAll(
                 /https:\/\/bugnet\.sh\/[^\s)<>`"'\]]*/g,
@@ -349,12 +361,16 @@ describe("next build", () => {
                 expect(files, `${file}: ${url}`).toContain(target);
                 if (hash.length > 1) {
                     const id = decodeURIComponent(hash.slice(1));
-                    expect([...(await idsOf(target))], `${file}: ${url}`).toContain(id);
+                    anchors.push({ link: `${file}: ${url}`, target, id });
                 }
                 checked++;
             }
         }
         expect(checked).toBeGreaterThan(50);
+        expect(anchors.length).toBeGreaterThan(0);
+        for (const { link, target, id } of anchors) {
+            expect([...(await idsOf(target))], link).toContain(id);
+        }
     });
 
     it("puts one Copy Markdown button in each docs page's title row", async () => {

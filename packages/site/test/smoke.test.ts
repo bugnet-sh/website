@@ -103,6 +103,15 @@ async function settled(page: Page): Promise<void> {
         .waitFor({ state: "detached" });
 }
 
+// A full-page shot for a human to look at, then the page closes
+async function shoot(page: Page, path: string, width: number): Promise<void> {
+    const dir = join(root, "screens");
+    await mkdir(dir, { recursive: true });
+    const name = path.replaceAll("/", "-").replace(/^-|-$/g, "") || "home";
+    await page.screenshot({ path: join(dir, `${name}-${width}.png`), fullPage: true });
+    await page.context().close();
+}
+
 const left = (page: Page, selector: string) =>
     page
         .locator(selector)
@@ -158,32 +167,40 @@ describe.skipIf(!existsSync(join(root, "out", "headers.txt")))("stats page in Ch
     }, 60_000);
 });
 
-const pages = ["/", "/cloud/", "/docs/", "/docs/paying/", "/privacy/"];
+// Docs pages open with the sidebar in the first column, the H1 in the next
+const pages = [
+    { path: "/", first: "h1" },
+    { path: "/cloud/", first: "h1" },
+    { path: "/docs/", first: "[aria-label='Docs']" },
+    { path: "/docs/paying/", first: "[aria-label='Docs']" },
+    { path: "/privacy/", first: "h1" },
+];
 
 describe.skipIf(!existsSync(join(root, "out", "headers.txt")))("content pages in Chromium", () => {
-    for (const width of [1440, 375]) {
-        it(`are quiet and fit at ${width}`, async () => {
-            for (const path of pages) {
-                const { page, problems } = await open(width, "normal", path);
-                await settled(page);
-                const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-                expect(wide, path).toBeLessThanOrEqual(width);
-                if (width === 1440) {
-                    const logo = await left(page, "header a[href='/']");
-                    // Docs pages open with the sidebar in the first column, the H1 in the next
-                    const first = path.startsWith("/docs/") ? "[aria-label='Docs']" : "h1";
-                    expect(await left(page, first), path).toBe(logo);
-                    expect(await left(page, "footer svg"), path).toBe(logo);
-                }
-                expect(problems, path).toEqual([]);
-                const dir = join(root, "screens");
-                await mkdir(dir, { recursive: true });
-                const name = path.replaceAll("/", "-").replace(/^-|-$/g, "") || "home";
-                await page.screenshot({ path: join(dir, `${name}-${width}.png`), fullPage: true });
-                await page.context().close();
-            }
-        }, 60_000);
-    }
+    it("are quiet, fit and line up with the logo at 1440", async () => {
+        for (const { path, first } of pages) {
+            const { page, problems } = await open(1440, "normal", path);
+            await settled(page);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(wide, path).toBeLessThanOrEqual(1440);
+            const logo = await left(page, "header a[href='/']");
+            expect(await left(page, first), path).toBe(logo);
+            expect(await left(page, "footer svg"), path).toBe(logo);
+            expect(problems, path).toEqual([]);
+            await shoot(page, path, 1440);
+        }
+    }, 60_000);
+
+    it("are quiet and fit at 375", async () => {
+        for (const { path } of pages) {
+            const { page, problems } = await open(375, "normal", path);
+            await settled(page);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(wide, path).toBeLessThanOrEqual(375);
+            expect(problems, path).toEqual([]);
+            await shoot(page, path, 375);
+        }
+    }, 60_000);
 
     it("copies each docs page's Markdown from the button in its title row", async () => {
         for (const doc of docs) {
