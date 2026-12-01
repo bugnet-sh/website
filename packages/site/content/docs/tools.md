@@ -158,6 +158,8 @@ to, with a spending limit. It is paid, so it asks you every time.
 
 - `bugnet_status` shows the state, the time left and what more time costs. On an ended sandbox it
   gives the session page link.
+- In a sandbox's last 3 minutes, `bugnet_exec`, `bugnet_job` and the file tools add a line with the
+  time left and the price of an extension.
 - `bugnet_stop` deletes the sandbox and everything in it at once, and gives the session page link
   with the time the page is deleted.
 - Any tool called on an ended sandbox says so and gives the session page link.
