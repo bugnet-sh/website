@@ -27,7 +27,7 @@ This entry pays by link. To pay from the pay.sh wallet or a wallet file on this 
 every tool shows up twice:
 
 ```sh
-claude mcp add --scope user --transport stdio bugnet -- npx -y @bugnet/mcp@0.1.2
+claude mcp add --scope user --transport stdio bugnet -- npx -y @bugnet/mcp@0.1.3
 ```
 
 Wait until `/mcp` shows bugnet as connected before your first prompt. The first `npx` start takes
@@ -73,7 +73,7 @@ pay topup
 ### From a wallet file {#ready-wallet-file}
 
 The bridge signs Bugnet orders itself from a Solana key, with no extra confirmation, within the
-limits you set. It needs the bridge from step 1, `npx -y @bugnet/mcp@0.1.2`, not the URL entry. It
+limits you set. It needs the bridge from step 1, `npx -y @bugnet/mcp@0.1.3`, not the URL entry. It
 works on macOS and Linux. On Windows, payments go to the pay.sh wallet or the pay link.
 
 It takes the key one of three ways, simplest first:
@@ -84,10 +84,10 @@ It takes the key one of three ways, simplest first:
    line from `.env`:
 
     ```sh
-    npx -y @bugnet/mcp@0.1.2 key import --from ./.env --var BUGNET_WALLET_KEY
+    npx -y @bugnet/mcp@0.1.3 key import --from ./.env --var BUGNET_WALLET_KEY
     ```
 
-3. **A fresh wallet.** Run `npx -y @bugnet/mcp@0.1.2 key new` in your own terminal. It creates
+3. **A fresh wallet.** Run `npx -y @bugnet/mcp@0.1.3 key new` in your own terminal. It creates
    `~/.config/bugnet/wallet.json` and prints only its address.
 
 Send the wallet's address a little USDC on Solana. It needs no SOL: Bugnet pays the fee. Then turn
