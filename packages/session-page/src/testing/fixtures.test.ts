@@ -64,7 +64,7 @@ function labelsOf(scenario: Scenario): string[] {
     return body.state === "ended" ? labels(body.record) : [];
 }
 
-// Where each scenario carries its sentinel: anywhere it sends, in a command, in an event's label
+// Where each scenario carries its sentinel, anywhere it sends, in a command or in an event's label
 const marks: { name: ScenarioName; sent: boolean; command: boolean; label: boolean }[] = [
     { name: "ended-full", sent: true, command: true, label: true },
     { name: "ended-pending", sent: true, command: true, label: true },
