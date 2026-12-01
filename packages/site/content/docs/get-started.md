@@ -181,7 +181,8 @@ yet, and the quote is valid for 10 minutes.
 
 The agent calls `bugnet_start` with `confirmPriceUsd`, the price it told you, so the price is in the
 prompt. Bugnet refuses the call, before any order exists, if that price is not the exact price of
-the size the agent picked. Approving means "yes, pay this exact amount for this sandbox".
+the size your agent picked, or of the window it buys. Approving means "yes, pay this exact amount
+for this sandbox".
 
 Claude Code asks before every `bugnet_start`, even in modes that skip other prompts, and refuses the
 call when there is no person to ask.

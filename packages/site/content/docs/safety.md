@@ -51,7 +51,8 @@ Bugnet treats everything the sandbox sends back as untrusted:
 ## Payments {#payments}
 
 - `bugnet_start` and `bugnet_extend` ask you before every call, and carry the price you were told.
-  Bugnet refuses a call whose price is not the exact price of the size.
+  Bugnet refuses a call whose price is not the exact price of the size your agent picked, or of
+  the window it buys.
 - `pay.bugnet.sh` is the only place you ever pay.
 - The bridge pays only links on `pay.bugnet.sh`, only on Solana mainnet, and never more than the
   price you approved.
