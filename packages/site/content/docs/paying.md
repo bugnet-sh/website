@@ -162,7 +162,7 @@ one:
 60 min in one payment: $0.019855
 ```
 
-That is small-10m on 2026-12-01: one payment and one approval for 60 minutes, where paying 10
+That is `small-10m` on 2026-12-01: one payment and one approval for 60 minutes, where paying 10
 minutes at a time takes six.
 
 - A window is the estimate rounded up to whole 10-minute blocks, and at most the longest window a
