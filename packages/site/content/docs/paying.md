@@ -62,7 +62,7 @@ sandbox's handle.
 
 `bugnet_start` and `bugnet_extend` are marked as tools a person must approve. Claude Code asks you
 before every call, even in modes that skip other prompts, and refuses the call when there is no
-person to ask.
+person to ask. With [autopay](#autopay), the bridge drops this mark.
 
 The call carries `confirmPriceUsd`, the price your agent told you, so you see it in the prompt.
 Bugnet refuses the call, before any order exists, if that price is not the exact price of the size
@@ -124,6 +124,54 @@ mainnet, paid to one of Bugnet's wallets, and within the price you approved, the
 and what is left of the daily cap. It builds the transfer itself. A payment that fails a check is
 not signed, and you get the pay link or the payment step back.
 [Before you pay](/docs/before-you-pay/#paying-from-a-wallet-file) sets it up.
+
+## Autopay {#autopay}
+
+With a [wallet file](#paying-from-a-wallet-file), the bridge can pay with no approval click, within
+a budget per sandbox. Add these lines to `~/.config/bugnet/mcp.toml`, beside `pay_signer = "key"`:
+
+```toml
+autopay = true  # pay starts, extensions and x402 allowances with no approval click
+task_usd = 5    # most one sandbox may spend in all: default 5, at most 100
+task_hours = 4  # most paid time one sandbox may have: default 4, at most 24
+```
+
+- It pays the start, the extensions and the x402 allowances of each sandbox this bridge started.
+  An order or a sandbox from anywhere else goes to its pay link.
+- Four minutes before each deadline, it adds one extension, at the price `bugnet_status` shows,
+  while a tool call named the sandbox in the last 20 minutes. The bridge cannot see a running
+  command, so a long job counts only while your agent follows it with `bugnet_job`.
+- It stops extending a sandbox when your agent calls `bugnet_stop`, a cap is reached, the sandbox
+  reaches its longest time or ends, a payment may have moved money but is not confirmed, or the
+  bridge restarts. The next result that names the sandbox says why.
+- At a cap it pays nothing, names the cap and gives the order's pay link, which you may still pay
+  by hand.
+- `task_usd` counts payments you made by hand at the link too, and `daily_usd` still caps each day.
+
+The bridge drops the approval mark from the three paid tools, so Claude Code asks for them as for
+any tool until you allow them in `~/.claude/settings.json`. The middle part is your server's name:
+`bugnet` for the `claude mcp add` line, `plugin_bugnet-wallet_sandbox` for the wallet plugin.
+
+```json
+{
+    "permissions": {
+        "allow": [
+            "mcp__bugnet__bugnet_start",
+            "mcp__bugnet__bugnet_extend",
+            "mcp__bugnet__bugnet_x402_budget"
+        ]
+    }
+}
+```
+
+> [!WARNING]
+> **Autopay spends with no one watching**
+> An agent misled by a prompt injection, for example in a file or web page it reads, could start
+> sandboxes and spend up to `task_usd` on each one and up to `daily_usd` a day. Keep both low, and
+> keep a small balance in the wallet.
+
+Every rule is in the
+[bridge README](https://github.com/bugnet-sh/bugnet/blob/main/packages/bridge/README.md#autopay).
 
 ## When the bridge does not pay {#when-the-bridge-does-not-pay}
 

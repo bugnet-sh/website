@@ -57,7 +57,8 @@ name another file.
 ## Can I run it in CI?
 
 Free tools, yes. In Claude Code, paid tools need a person to approve them, so an unattended run
-cannot start a sandbox.
+cannot start a sandbox, unless the bridge's [autopay](/docs/paying/#autopay) pays from a wallet
+file within the budgets you set.
 
 ## How do I turn off the plugin's hints?
 

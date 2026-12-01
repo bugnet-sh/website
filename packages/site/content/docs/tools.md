@@ -40,7 +40,8 @@ Other clients ask according to their own tool approval settings, so keep approva
 four tools.
 
 The bridge, `npx @bugnet/mcp`, hides `bugnet_secret_put_grant` and adds `bugnet_secret_from_env`,
-which adds a secret from your machine after you confirm it.
+which adds a secret from your machine after you confirm it. With [autopay](/docs/paying/#autopay),
+it drops the approval mark from the three paid tools.
 
 With the Claude Code plugin, the tools show up as `mcp__plugin_bugnet_sandbox__bugnet_*`, or
 `mcp__plugin_bugnet-wallet_sandbox__bugnet_*` with the wallet plugin.

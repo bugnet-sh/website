@@ -254,6 +254,8 @@ for a payment step. You only need it for these:
   pays only links on `pay.bugnet.sh`, on Solana mainnet, up to the price you approved.
 - **Paying from a wallet file**, with no extra confirmation, within limits you set.
   [Before you pay](/docs/before-you-pay/#paying-from-a-wallet-file) sets it up.
+- **Paying with no approval click**, from a wallet file, within a budget per sandbox:
+  [Autopay](/docs/paying/#autopay).
 - **Clients that only run local servers.**
 
 When neither wallet pays, or neither is set up, you pay the order at

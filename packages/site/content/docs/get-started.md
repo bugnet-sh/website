@@ -110,7 +110,7 @@ key_pays_allowances = true        # false sends allowances to pay.sh
 For `key import` and `key new`, leave out the `wallet_env` line. The three addresses are Bugnet's
 production wallets. The daily cap counts every bridge on this computer together. When the key is
 missing or not valid, the bridge signs nothing and you get the pay link. Claude Code still asks you
-to approve each paid tool call.
+to approve each paid tool call, unless you turn on [autopay](/docs/paying/#autopay).
 
 > [!WARNING]
 > **Keep a small balance**

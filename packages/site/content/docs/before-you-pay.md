@@ -99,7 +99,7 @@ pay link.
 
 Setting `pay_signer = "key"` is your approval for the agent to spend from this wallet, within the
 caps: it pays sandbox time, and by default x402 allowances too. Claude Code still asks you to
-approve each paid tool call. An allowance later pays the sellers your agent picks, so without Touch
+approve each paid tool call, unless you turn on [autopay](/docs/paying/#autopay). An allowance later pays the sellers your agent picks, so without Touch
 ID an agent that was tricked could send up to `daily_usd` a day to a host of its own. Keep
 `daily_usd` low, or set `key_pays_allowances = false` to send allowances to the pay.sh wallet
 instead.
