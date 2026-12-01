@@ -95,8 +95,8 @@ price it as [one payment](/docs/paying/#one-payment-for-longer-work) where a ser
 - `bugnet_start` takes `confirmPriceUsd`, the price your agent told you, and refuses any other
   price. With `minutes`, it buys that many minutes in one payment, and `confirmPriceUsd` is their
   price from the quote. It answers with a payment step, or, once paid, with the started sandbox.
-- In Claude Code without the bridge, `bugnet_start`, `bugnet_extend` and `bugnet_x402_budget` show
-  the pay link as Claude Code's own prompt, and go on once you pay.
+- In Claude Code, `bugnet_start`, `bugnet_extend` and `bugnet_x402_budget` show the pay link as
+  Claude Code's own prompt, unless the bridge pays it from this computer, and go on once you pay.
 - `bugnet_redeem` takes the order and its claim after a link payment, or after a pay prompt that
   closed before the payment landed. For more time it also takes the sandbox's handle.
 - `bugnet_extend` buys more time at the prices `bugnet_status` shows, paid the same way as a start.
