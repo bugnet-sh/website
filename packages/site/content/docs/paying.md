@@ -42,8 +42,8 @@ sequenceDiagram
 ## Steps {#steps}
 
 1. Your agent tells you the size and the price, from the free `bugnet_assess` or `bugnet_quote`.
-   For longer work, the price can cover its whole estimate in
-   [one payment](#one-payment-for-longer-work).
+   For longer work, the price covers its estimate in [one payment](#one-payment-for-longer-work),
+   up to the longest window.
 2. It calls `bugnet_start` with that price as `confirmPriceUsd`, and you approve the call.
 3. Bugnet answers with a payment step: an order, its pay link on `pay.bugnet.sh`, and a claim that
    lets your agent use the order once it is paid. In Claude Code without the bridge, the pay link
@@ -155,8 +155,8 @@ Each server's current prices are on [Cloud](/cloud/).
 ## One payment for longer work {#one-payment-for-longer-work}
 
 Your agent passes its estimate of the task in minutes to `bugnet_assess` or `bugnet_quote`. The
-quote then prices a window, the whole estimate in one payment, next to each size whose server sells
-one:
+quote then prices a window, the estimate in one payment up to the longest window, next to each size
+whose server sells one:
 
 ```text
 60 min in one payment: $0.019855
@@ -165,8 +165,8 @@ one:
 That is `small-10m` on 2026-12-01: one payment and one approval for 60 minutes, where paying 10
 minutes at a time takes six.
 
-- A window is the estimate rounded up to whole 10-minute blocks, and at most the longest window a
-  server can take now. [Limits](/docs/limits/#time) has the longest.
+- A window is the estimate rounded up to whole 10-minute blocks. [Limits](/docs/limits/#time) has
+  the longest window a server can take now.
 - `bugnet_start` with `minutes` buys the window, and `confirmPriceUsd` is the window's price.
 - For work past the longest window, the quote names the extensions it needs after the window.
 - Your agent buys its best estimate, not a padded one, and extends with `bugnet_extend` only if the
