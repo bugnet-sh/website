@@ -142,10 +142,12 @@ task_hours = 4  # most paid time one sandbox may have: default 4, at most 24
   while a tool call named the sandbox in the last 20 minutes. The bridge cannot see a running
   command, so a long job counts only while your agent follows it with `bugnet_job`.
 - It stops extending a sandbox when your agent calls `bugnet_stop`, a cap is reached, the sandbox
-  reaches its longest time or ends, a payment may have moved money but is not confirmed, or the
-  bridge restarts. The next result that names the sandbox says why.
-- At a cap it pays nothing, names the cap and gives the order's pay link, which you may still pay
-  by hand.
+  reaches its longest time or ends, or a payment may have moved money but is not confirmed. The
+  next result that names the sandbox says why.
+- After the bridge restarts, it no longer extends or pays for sandboxes it started before. Their
+  extensions go to the pay link.
+- At a cap it pays nothing, names the cap and gives the order's pay link for your agent to show
+  you, which you may still pay by hand.
 - `task_usd` counts payments you made by hand at the link too, and `daily_usd` still caps each day.
 
 The bridge drops the approval mark from the three paid tools, so Claude Code asks for them as for
@@ -181,8 +183,9 @@ it. Without `pay` or a wallet file, it pays nothing. You then pay the same order
 until it expires:
 
 - When the wallet tried, a line says why it did not pay.
-- Claude Code shows the link as [its own prompt](#the-pay-prompt-in-claude-code). Other clients
-  get the link for your agent to show you, and `bugnet_redeem` goes on once you pay.
+- Claude Code shows the link as [its own prompt](#the-pay-prompt-in-claude-code), except at an
+  autopay cap. Other clients, and an autopay cap, get the link for your agent to show you, and
+  `bugnet_redeem` goes on once you pay.
 - Calling the same tool again with the same terms gives the same order and link, never a second
   order or a second Touch ID.
 
