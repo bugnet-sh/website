@@ -136,10 +136,10 @@ sequenceDiagram
     Agent->>You: findings, price
     You->>Agent: approve
     Agent->>Bugnet: bugnet_start
-    Bugnet-->>Agent: pay link, claim
+    Bugnet-->>You: pay link in a prompt
     You->>Bugnet: pay in USDC
-    Agent->>Bugnet: bugnet_redeem
     Bugnet->>Sandbox: start
+    Bugnet-->>Agent: sandbox started
     Agent->>Bugnet: bugnet_exec, files
     Bugnet->>Sandbox: run, read, write
     Agent->>Bugnet: bugnet_stop
@@ -187,8 +187,9 @@ for this sandbox".
 Claude Code asks before every `bugnet_start`, even in modes that skip other prompts, and refuses the
 call when there is no person to ask.
 
-Bugnet answers with a payment step: an order, its pay link on `pay.bugnet.sh`, and a claim that
-lets your agent use the order once it is paid.
+The order's pay link on `pay.bugnet.sh` then shows as
+[Claude Code's own prompt](/docs/paying/#the-pay-prompt-in-claude-code), unless the bridge pays it
+from this computer.
 
 ## 6. Pay {#pay}
 
@@ -197,14 +198,11 @@ charged.
 
 ### By link {#pay-by-link}
 
-1. Open the pay link the agent shows you, `https://pay.bugnet.sh/o/<order>`.
+1. Open the link in Claude Code's prompt, `https://pay.bugnet.sh/o/<order>`.
 2. Send the amount the page shows to the address it shows, from any Solana wallet, or pay on the
    page with a browser wallet.
-3. Tell your agent you paid.
 
-With the URL entry from step 1, Claude Code shows the pay link as
-[its own prompt](/docs/paying/#the-pay-prompt-in-claude-code) instead, which closes itself once you
-pay.
+The prompt closes itself once the payment lands.
 
 ### From the pay.sh wallet {#pay-from-the-wallet}
 
@@ -222,10 +220,12 @@ up, you pay the order at [its pay link](/docs/paying/#when-the-bridge-does-not-p
 
 ## 7. The sandbox starts {#the-sandbox-starts}
 
-After a link payment, your agent calls `bugnet_redeem` with the order and its claim. After Claude
-Code's pay prompt, `bugnet_start` goes on by itself. When the bridge pays, from the pay.sh wallet or
-a wallet file, it finishes the order itself. `bugnet_redeem` is free and asks for no approval,
-because your wallet signature was the payment approval.
+Once the payment lands, `bugnet_start` goes on by itself. When the bridge pays, from the pay.sh
+wallet or a wallet file, it finishes the order itself.
+
+If the prompt closes before the payment lands, do not pay again. Your agent calls `bugnet_redeem`
+with the order and its claim, which finishes the order once it is paid. `bugnet_redeem` is free and
+asks for no approval, because your wallet signature was the payment approval.
 
 Bugnet starts a fresh sandbox, and your agent gets two things:
 
@@ -291,9 +291,9 @@ The page is read-only, and anyone with the full link can read it.
 3. Pay the same way as in step 6.
 
 `bugnet_status` shows the time left and what more time costs. `bugnet_extend` is paid and asks you
-every time, like `bugnet_start`. After a link payment the agent finishes it with `bugnet_redeem`;
-after Claude Code's pay prompt, `bugnet_extend` goes on by itself. Extend before the deadline: an
-ended sandbox cannot get more time.
+every time, like `bugnet_start`. After Claude Code's pay prompt, `bugnet_extend` goes on by itself;
+if the prompt closed first, the agent finishes it with `bugnet_redeem`. Extend before the deadline:
+an ended sandbox cannot get more time.
 
 ## 12. Stop {#stop}
 
