@@ -84,7 +84,7 @@ the pay link as Claude Code's own prompt.
 The prompt closes itself once the payment lands, and the same call goes on: it starts the sandbox,
 adds the time or opens the x402 allowance.
 
-- The call waits for the payment up to 5 minutes, and stops 1 minute before the order expires.
+- The call waits for the payment up to the time in [Limits](/docs/limits/#time).
 - If the prompt closes before the payment lands, do not pay again. Your agent calls
   `bugnet_redeem` with the order and its claim, which shows the prompt again and finishes the
   order once it is paid.

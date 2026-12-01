@@ -107,8 +107,8 @@ price it as [one payment](/docs/paying/#one-payment-for-longer-work) where a ser
 - `bugnet_exec` runs a command line with `sh -c`, or a list of arguments, with an optional time
   limit. It returns the exit code and the last 8 KiB of the output and of the errors.
 - `bugnet_exec` refuses environment values shaped like API tokens.
-- Every tool call answers within 45 seconds. A longer command keeps running, and `bugnet_job`
-  follows it from where the last answer stopped.
+- `bugnet_exec` and `bugnet_job` answer within [45 seconds](/docs/limits/#time). A longer command
+  keeps running, and `bugnet_job` follows it from where the last answer stopped.
 - `bugnet_cancel_job` stops a running command.
 
 Bugnet strips terminal escape codes, hidden control characters and text direction tricks from the

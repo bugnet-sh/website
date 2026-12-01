@@ -246,8 +246,8 @@ the time left.
 The agent runs each shell command with `bugnet_exec`, which returns the exit code and the last 8 KiB
 of the output and of the errors. The agent reads the results and tells you what happened.
 
-- Every tool call answers within 45 seconds. A longer command keeps running, and the agent follows
-  it with `bugnet_job`.
+- `bugnet_exec` answers within [45 seconds](/docs/limits/#time). A longer command keeps running,
+  and the agent follows it with `bugnet_job`.
 - `bugnet_cancel_job` stops a running command.
 - The sandbox runs Linux. Windows and macOS programs can be inspected there but not run.
 - Bugnet strips terminal escape codes, hidden control characters and text direction tricks from the

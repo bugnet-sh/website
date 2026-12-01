@@ -13,8 +13,8 @@ session page, which shows the whole run in a browser.
 
 - `bugnet_exec` runs a shell command and returns its exit code and the last 8 KiB of its output
   and of its errors.
-- Every tool call answers within 45 seconds. A longer command keeps running, and your agent
-  follows it with `bugnet_job`. `bugnet_cancel_job` stops it.
+- `bugnet_exec` answers within [45 seconds](/docs/limits/#time). A longer command keeps running,
+  and your agent follows it with `bugnet_job`. `bugnet_cancel_job` stops it.
 - `bugnet_status` shows the state, the time left and what more time costs.
 
 Ask your agent for any of these at any time, such as "how much time is left?" or "show me the full
