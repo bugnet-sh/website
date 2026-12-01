@@ -174,11 +174,12 @@ minutes at a time takes six.
 
 ## Order times {#order-times}
 
-| Order                                      | What happens                       |
-| ------------------------------------------ | ---------------------------------- |
-| Unpaid after 15 minutes                    | It expires, and nothing is charged |
-| Paid, but no sandbox started in 30 minutes | It is refunded                     |
-| Paid after it expired                      | It is refunded                     |
+| Order                                           | What happens                       |
+| ----------------------------------------------- | ---------------------------------- |
+| Unpaid after 15 minutes                         | It expires, and nothing is charged |
+| Funds an x402 allowance, unpaid after 5 minutes | It expires, and nothing is charged |
+| Paid, but no sandbox started in 30 minutes      | It is refunded                     |
+| Paid after it expired                           | It is refunded                     |
 
 ## Refunds {#refunds}
 

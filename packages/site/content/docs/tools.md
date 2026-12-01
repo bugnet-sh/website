@@ -51,7 +51,7 @@ With the Claude Code plugin, the tools show up as `mcp__plugin_bugnet_sandbox__b
 stateDiagram-v2
     [*] --> Quoted: assess or quote
     Quoted --> Unpaid: bugnet_start
-    Unpaid --> Expired: 15 min unpaid
+    Unpaid --> Expired: not paid in time
     Unpaid --> Paid: you pay
     Paid --> Refunded: unused 30 min
     Paid --> Starting: bugnet_start or bugnet_redeem
@@ -62,8 +62,8 @@ stateDiagram-v2
 ```
 
 1. **Quoted.** `bugnet_assess` or `bugnet_quote` gives a price, valid for 10 minutes.
-2. **Unpaid.** `bugnet_start` makes an order with a pay link. It expires after 15 minutes, and
-   nothing is charged.
+2. **Unpaid.** `bugnet_start` makes an order with a pay link. Unpaid, it expires after the time in
+   [Order times](/docs/paying/#order-times), and nothing is charged.
 3. **Paid.** You paid the order. If no sandbox starts from it within 30 minutes, it is refunded.
 4. **Starting.** `bugnet_redeem`, the bridge after it pays from the pay.sh wallet or a wallet file,
    or `bugnet_start` itself after Claude Code's pay prompt, starts the sandbox. A sandbox that fails
