@@ -96,13 +96,16 @@ export default tseslint.config(
             ],
         },
     },
+    ...testHonesty.configs.recommended,
     {
-        // Vendored from React Bits as published, so it keeps its own @ts-nocheck
+        // Vendored from React Bits as published, so it keeps its own @ts-nocheck and silent catches
         files: [
             "packages/site/components/waves/sliced-waves.tsx",
             "packages/site/components/backgrounds/gradient-ascii.tsx",
         ],
-        rules: { "@typescript-eslint/ban-ts-comment": "off" },
+        rules: {
+            "@typescript-eslint/ban-ts-comment": "off",
+            "test-honesty/no-empty-catch": "off",
+        },
     },
-    ...testHonesty.configs.recommended,
 );
