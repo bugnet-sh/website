@@ -21,6 +21,7 @@ Your agent quotes the exact price before you approve.
 | Claude Code's pay prompt                     | Waits up to 5 minutes for the payment, 10 through the bridge |
 | Touch ID for a payment, through the bridge   | Waits up to 5 minutes                                        |
 | `bugnet_redeem`, through the bridge          | Waits up to 10 minutes for a payment at the link             |
+| `bugnet_extend` with autopay on              | Waits for autopay's own extension, up to about 12 minutes    |
 | Every other tool call                        | Answers within 45 seconds                                    |
 | A quote                                      | Valid for 10 minutes                                         |
 | One payment, CPU sandbox                     | Up to 120 minutes                                            |
