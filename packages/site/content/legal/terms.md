@@ -1,4 +1,4 @@
-Last updated: 12 November 2026
+Last updated: 7 December 2026
 
 # Bugnet Terms of Service and Acceptable Use {#terms}
 
@@ -6,7 +6,7 @@ These terms cover Bugnet: the Bugnet MCP server, the `bugnet` and `bugnet-wallet
 
 ## The short version {#summary}
 
-- Bugnet is a hackathon project. It rents your AI agent a temporary cloud sandbox on another company's servers, paid per run in USDC on Solana.
+- Bugnet is a hackathon project. It rents your AI agent a temporary cloud sandbox, on Bugnet's own server or another company's, paid per run in USDC on Solana.
 - Installing or connecting Bugnet means you accept these terms.
 - You see the exact price first and approve every payment.
 - Your `sbx_` handle is the key to your sandbox. Keep it private.
@@ -28,8 +28,8 @@ You are responsible for everything an AI agent does with Bugnet for you, as if y
 
 ## What Bugnet is {#service}
 
-- Bugnet resells short-lived sandboxes. A third-party provider runs each one, and Bugnet sits in between.
-- The current providers are listed in the [Privacy Notice](/privacy). The list will change. After the hackathon, we plan to move to our own sandboxes.
+- Bugnet sells short-lived sandboxes. CPU sandboxes run on Bugnet's own server. GPU sandboxes run at a third-party provider, and Bugnet sits in between.
+- Bugnet's own server and the current providers are listed in the [Privacy Notice](/privacy). The list will change.
 - Bugnet never gives you a provider's account login, dashboard or API keys. A sandbox can still hold tokens its provider puts there. Don't use them (see [below](#only-through-bugnet)).
 - There are no accounts. Bugnet recognises you by the wallet that pays, and uses it for limits, refunds and blocks.
 
@@ -69,8 +69,8 @@ A pay link expires after 15 minutes. After your agent redeems a paid order, it h
 
 ### Deletion {#deletion}
 
-- At the deadline, or whenever a sandbox ends, Bugnet deletes it and everything in it: files, installed software and running processes. The provider also has a backup timer.
-- We never pause a sandbox, keep a snapshot or keep a copy of your files. Download what you need before the deadline. Nothing can be recovered afterwards.
+- At the deadline, or whenever a sandbox ends, Bugnet deletes it and everything in it: files, installed software and running processes. The server that runs it also has a backup timer.
+- We never keep a snapshot or a copy of your files. A CPU sandbox idle for a minute is paused, and the next call wakes it. Download what you need before the deadline. Nothing can be recovered afterwards.
 - Output from commands Bugnet ran for you stays in our cache until 10 minutes after the deadline. A cleaned copy of its end is kept for your [session page](#session-page) for 48 hours.
 - What we keep about each sandbox (never its files) is in the [Privacy Notice](/privacy).
 
@@ -88,12 +88,12 @@ Every sandbox gets a session page, at a link your agent shows you when the sandb
 
 ## Refunds {#refunds}
 
-Refunds marked "Full" below are automatic, so you don't need to ask. They go in USDC to the token account that paid, and are never more than you paid. We never create a token account to refund you, so keep yours open until any refund arrives. The refund wallet has a daily cap and pauses itself when something looks wrong, and unusual cases go to a person, so a refund can be delayed.
+Refunds marked "Full" or "Unused time" below are automatic, so you don't need to ask. They go in USDC to the token account that paid, and are never more than you paid. We never create a token account to refund you, so keep yours open until any refund arrives. The refund wallet has a daily cap and pauses itself when something looks wrong, and unusual cases go to a person, so a refund can be delayed.
 
 | What happened | Refund |
 |---|---|
 | Bugnet refused the order | Full |
-| You paid, but no provider could start the sandbox | Full |
+| You paid, but no server could start the sandbox | Full |
 | You paid for an extension, but Bugnet refused it or the sandbox had already ended | Full |
 | A paid order was never used to start a sandbox | Full, 30 minutes after payment |
 | You paid after the order expired | Full |
@@ -102,14 +102,17 @@ Refunds marked "Full" below are automatic, so you don't need to ask. They go in 
 | You ran `bugnet_stop`, or the deadline passed | None |
 | The sandbox stopped from inside: a crash, out of memory or a shutdown | None |
 | Bugnet lost control of a sandbox that was still running | None, plus a strike |
+| Bugnet's own server ran short of memory and ended a CPU sandbox | Full |
+| Bugnet's own server failed, or restarted for a security fix, while a CPU sandbox ran | Unused time |
+| Bugnet's own server ended a CPU sandbox for a scan, a flood, mining, a forged source address or sending at a network cap (see [Limits](/docs/limits/#network)) | None, plus a strike |
 | The sandbox broke these terms, or a provider reported abuse | None |
 | A Bugnet operator ended the sandbox | Case by case |
 
-Anything not in this table, such as a provider failure, is handled case by case. A stop from inside is never refunded because, with root, you can cause one yourself, and to Bugnet it looks the same as a crash.
+Unused time counts from the moment the sandbox ended. Unused time worth under $0.001 is not refunded. Anything not in this table, such as a provider failure, is handled case by case. A stop from inside is never refunded because, with root, you can cause one yourself, and to Bugnet it looks the same as a crash.
 
 ## Acceptable use {#acceptable-use}
 
-Our providers require us to pass their rules on to you and enforce them. They apply to you, your agents, and any code you run, host, expose or send through Bugnet, whichever provider runs your sandbox. Don't use Bugnet for:
+Our providers require us to pass their rules on to you and enforce them. They apply to you, your agents, and any code you run, host, expose or send through Bugnet, wherever your sandbox runs. Don't use Bugnet for:
 
 - **Malware and fraud:** malware, viruses, worms, ransomware, backdoors, botnets or command-and-control servers; phishing, stealing credentials, scams, fraud or card sharing.
 - **Spam:** spam, bulk messages, or flooding people or services with messages or requests.
@@ -174,14 +177,15 @@ Some of your traffic passes through Bugnet, and Bugnet can read it on the way:
 - The preview and transfer edge sees the traffic it relays.
 - The egress proxy decrypts all traffic to the secret hosts you choose: requests, responses, `git push` contents and any credential your code sends there.
 - Bugnet's systems run commands in your sandbox, as root, to carry out its tools.
-- Other internet traffic from your sandbox goes through the provider's network. Bugnet does not see it.
+- On Bugnet's own server, other internet traffic from your sandbox leaves from the server's address. Bugnet counts its connections, packets and destination addresses to stop abuse, but does not read or save it.
+- At a provider, other internet traffic from your sandbox goes through the provider's network. Bugnet does not see it.
 - Providers run the machines and can act on them under their own terms.
 
 What we record, and for how long, is in the [Privacy Notice](/privacy).
 
 ## Limits {#limits}
 
-Bugnet limits what each paying wallet can do, and each package caps the traffic that passes through Bugnet. We may change these limits.
+Bugnet limits what each paying wallet can do, and each package caps the traffic that passes through Bugnet. CPU sandboxes also have network caps, listed under [Limits](/docs/limits/#network). We may change these limits.
 
 ## Enforcement {#enforcement}
 
@@ -198,7 +202,7 @@ We may also act after a sandbox has ended, for example on an emailed report.
 
 ### Automatic blocks {#automatic-blocks}
 
-Bugnet blocks a wallet for a while, automatically, when it collects strikes or has too many orders refused. A wallet gets a strike, for example, when Bugnet loses control of a sandbox it paid for that is still running. Timed blocks end by themselves.
+Bugnet blocks a wallet for a while, automatically, when it collects strikes or has too many orders refused. A wallet gets a strike, for example, when Bugnet loses control of a sandbox it paid for that is still running, or when Bugnet's own server ends its sandbox for a scan, a flood, mining, a forged source address or sending at a network cap. Timed blocks end by themselves.
 
 ### Provider actions {#provider-actions}
 
@@ -222,7 +226,7 @@ You keep all rights in the code, data and models you bring. You let Bugnet and i
 
 ## Services Bugnet does not control {#third-parties}
 
-Bugnet depends on services it doesn't run: its sandbox providers, Solana, wallet software, your AI client, GitHub and Hugging Face. Their own terms apply, and Bugnet is not responsible for their actions, outages or changes.
+Bugnet depends on services it doesn't run: its sandbox providers, the company it rents its own server from, Solana, wallet software, your AI client, GitHub and Hugging Face. Their own terms apply, and Bugnet is not responsible for their actions, outages or changes.
 
 ## No warranty {#no-warranty}
 

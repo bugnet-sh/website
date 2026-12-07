@@ -79,7 +79,7 @@ Bugnet cannot see:
 - your conversation with your agent;
 - anything on your computer that your agent does not send;
 - your wallet keys, which stay in your wallet;
-- the sandbox's other internet traffic.
+- the contents of the sandbox's other internet traffic, which Bugnet's own server only counts.
 
 ## Security problems {#security-problems}
 

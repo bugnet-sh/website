@@ -311,19 +311,21 @@ not refunded when you stop early.
 
 ## 13. If something goes wrong {#if-something-goes-wrong}
 
-| What happened                                     | What follows                                    |
-| ------------------------------------------------- | ----------------------------------------------- |
-| The price in the call is not the exact price      | Bugnet refuses the call. Nothing is charged     |
-| The quote is older than 10 minutes                | Bugnet refuses the start. A new quote is free   |
-| Bugnet cannot reach its payment service           | The tool fails, and nothing starts              |
-| You never pay the order                           | It expires after 15 minutes. Nothing is charged |
-| You pay at the link and from a wallet too         | You are charged once                            |
-| Your payment lands after the order expired        | It is refunded                                  |
-| You paid, but no sandbox starts within 30 minutes | The order is refunded                           |
-| The sandbox fails before it is ready              | The whole payment is refunded                   |
-| You paid for more time, but Bugnet refused it     | It is refunded                                  |
-| The sandbox already ended                         | Every tool says so and gives the session link   |
-| You stop early, or the deadline passes            | Unused time is not refunded                     |
+| What happened                                     | What follows                                        |
+| ------------------------------------------------- | --------------------------------------------------- |
+| The price in the call is not the exact price      | Bugnet refuses the call. Nothing is charged         |
+| The quote is older than 10 minutes                | Bugnet refuses the start. A new quote is free       |
+| Bugnet cannot reach its payment service           | The tool fails, and nothing starts                  |
+| You never pay the order                           | It expires after 15 minutes. Nothing is charged     |
+| You pay at the link and from a wallet too         | You are charged once                                |
+| Your payment lands after the order expired        | It is refunded                                      |
+| You paid, but no sandbox starts within 30 minutes | The order is refunded                               |
+| The sandbox fails before it is ready              | The whole payment is refunded                       |
+| You paid for more time, but Bugnet refused it     | It is refunded                                      |
+| The sandbox already ended                         | Every tool says so and gives the session link       |
+| You stop early, or the deadline passes            | Unused time is not refunded                         |
+| Bugnet's own server runs short of memory          | The sandbox ends, and the whole payment is refunded |
+| Bugnet's own server fails                         | The unused time is refunded                         |
 
 Refunds are automatic and go back to the USDC token account that paid. The full list is in the
 [Terms](/terms/#refunds).

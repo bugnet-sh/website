@@ -37,7 +37,7 @@ While the sandbox runs, the page shows its output live. After it ends, it shows:
 - a log view: each command's output and errors, with exit codes, in plain text;
 - the start time, the end time and why it ended.
 
-Other internet traffic from the sandbox is not seen by Bugnet, so it is not on the page.
+Other internet traffic from the sandbox is not on the page.
 
 ## Deleting the page {#deleting-the-page}
 

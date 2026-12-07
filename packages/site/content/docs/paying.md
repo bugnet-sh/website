@@ -260,15 +260,18 @@ minutes at a time takes six.
 ## Refunds {#refunds}
 
 Refunds are automatic. They go back in USDC to the token account that paid, never more than you
-paid, so keep that account open until any refund arrives.
+paid, so keep that account open until any refund arrives. Unused time worth under $0.001 is not
+refunded.
 
-| What happened                                  | Refund                         |
-| ---------------------------------------------- | ------------------------------ |
-| The sandbox failed before it was ready         | Full                           |
-| You paid for more time, but Bugnet refused it  | Full                           |
-| A paid order was never used to start a sandbox | Full, 30 minutes after payment |
-| You paid after the order expired               | Full                           |
-| You ran `bugnet_stop`, or the deadline passed  | None                           |
+| What happened                                                 | Refund                         |
+| ------------------------------------------------------------- | ------------------------------ |
+| The sandbox failed before it was ready                        | Full                           |
+| You paid for more time, but Bugnet refused it                 | Full                           |
+| A paid order was never used to start a sandbox                | Full, 30 minutes after payment |
+| You paid after the order expired                              | Full                           |
+| You ran `bugnet_stop`, or the deadline passed                 | None                           |
+| Bugnet's own server ran short of memory and ended the sandbox | Full                           |
+| Bugnet's own server failed                                    | Unused time                    |
 
 The full table is in the [Terms](/terms/#refunds).
 
