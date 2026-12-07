@@ -25,13 +25,20 @@ CPU sandboxes run on Bugnet's own server in Paris.
 - A paused sandbox runs briefly every 30 seconds, so a timer in a background process may fire up
   to 30 seconds late.
 - If the server runs short of memory, it may end a sandbox, with a full refund.
+- If the server fails, the unused time is refunded.
+- In a week with a server fix waiting, sandboxes still running at Tuesday 04:00 UTC end, and their
+  unused time is refunded. In the day before, a sandbox or extension that would run past that time
+  cannot be bought.
+- An urgent security fix can end every sandbox at once, with its unused time refunded.
+- Unused time worth under $0.001 is not refunded.
 
 ### Network {#network}
 
 - Each sandbox's network is capped at 100 Mbit/s and 20,000 packets a second, each way.
 - A sandbox that scans, floods, mines crypto or forges its source address is ended with no refund,
-  and its wallet gets a strike.
-- A load test held at either cap toward fewer than 4 addresses for 5 minutes ends the same way.
+  and its wallet gets a strike. A second strike within 24 hours blocks the wallet for a week.
+- Sending at either cap for 5 minutes ends a sandbox the same way when it connected to fewer than 4
+  addresses in that time. A load test, a long upload or a busy preview can do this.
 
 ## Time {#time}
 
