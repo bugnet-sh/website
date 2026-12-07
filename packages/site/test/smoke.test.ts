@@ -9,7 +9,7 @@ import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Browser, type Page } from "playwright-core";
+import { chromium, type Browser, type Page, type Request } from "playwright-core";
 import { docMarkdownPath } from "../lib/content/doc-markdown";
 import { docHref, docs } from "../lib/content/docs";
 import { serveSite, type Site } from "./serve";
@@ -74,6 +74,22 @@ afterAll(async () => {
 interface Opened {
     page: Page;
     problems: string[];
+    drained: () => Promise<void>;
+}
+
+// Resolves once every request the page started has ended, on /docs/ when the clips abort at 15 s
+function inFlight(page: Page): () => Promise<void> {
+    const pending = new Set<Request>();
+    const waiting: (() => void)[] = [];
+    const end = (request: Request) => {
+        pending.delete(request);
+        if (pending.size === 0) for (const wake of waiting.splice(0)) wake();
+    };
+    page.on("request", (request) => pending.add(request));
+    page.on("requestfinished", end);
+    page.on("requestfailed", end);
+    return () =>
+        pending.size === 0 ? Promise.resolve() : new Promise((wake) => waiting.push(wake));
 }
 
 async function open(width: number, scenario = "normal", path = "/stats/"): Promise<Opened> {
@@ -83,6 +99,7 @@ async function open(width: number, scenario = "normal", path = "/stats/"): Promi
     const problems: string[] = [];
     page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
     page.on("pageerror", (e) => problems.push(e.message));
+    const drained = inFlight(page);
     await page.addInitScript(() => {
         document.addEventListener("securitypolicyviolation", (e) =>
             console.error(`CSP: ${e.violatedDirective} ${e.blockedURI}`),
@@ -90,7 +107,7 @@ async function open(width: number, scenario = "normal", path = "/stats/"): Promi
     });
     await page.goto(`${site.url}${path}`);
     if (path === "/stats/") await page.locator("time").first().waitFor();
-    return { page, problems };
+    return { page, problems, drained };
 }
 
 // Loaded once the fonts are in and no price, server list or diagram still says it is loading
@@ -103,13 +120,12 @@ async function settled(page: Page): Promise<void> {
         .waitFor({ state: "detached" });
 }
 
-// A full-page shot for a human to look at, then the page closes
+// A full-page shot for a human to look at
 async function shoot(page: Page, path: string, width: number): Promise<void> {
     const dir = join(root, "screens");
     await mkdir(dir, { recursive: true });
     const name = path.replaceAll("/", "-").replace(/^-|-$/g, "") || "home";
     await page.screenshot({ path: join(dir, `${name}-${width}.png`), fullPage: true });
-    await page.context().close();
 }
 
 const left = (page: Page, selector: string) =>
@@ -177,10 +193,12 @@ const pages = [
 ];
 
 describe.skipIf(!existsSync(join(root, "out", "headers.txt")))("content pages in Chromium", () => {
+    // A page must still be quiet as it closes, after its requests and the screenshot have ended
     it("are quiet, fit and line up with the logo at 1440", async () => {
         for (const { path, first } of pages) {
-            const { page, problems } = await open(1440, "normal", path);
+            const { page, problems, drained } = await open(1440, "normal", path);
             await settled(page);
+            await drained();
             const wide = await page.evaluate(() => document.documentElement.scrollWidth);
             expect(wide, path).toBeLessThanOrEqual(1440);
             const logo = await left(page, "header a[href='/']");
@@ -188,17 +206,24 @@ describe.skipIf(!existsSync(join(root, "out", "headers.txt")))("content pages in
             expect(await left(page, "footer svg"), path).toBe(logo);
             expect(problems, path).toEqual([]);
             await shoot(page, path, 1440);
+            await drained();
+            expect(problems, path).toEqual([]);
+            await page.context().close();
         }
     }, 60_000);
 
     it("are quiet and fit at 375", async () => {
         for (const { path } of pages) {
-            const { page, problems } = await open(375, "normal", path);
+            const { page, problems, drained } = await open(375, "normal", path);
             await settled(page);
+            await drained();
             const wide = await page.evaluate(() => document.documentElement.scrollWidth);
             expect(wide, path).toBeLessThanOrEqual(375);
             expect(problems, path).toEqual([]);
             await shoot(page, path, 375);
+            await drained();
+            expect(problems, path).toEqual([]);
+            await page.context().close();
         }
     }, 60_000);
 
