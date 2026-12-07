@@ -15,6 +15,8 @@ export type CloudProvider = {
 };
 
 export const cloudProviders: readonly CloudProvider[] = [
+    // Bugnet's own server, so the card names it without a link to another site
+    { id: "self", name: "Bugnet", url: null, location: "Paris, France" },
     {
         id: "boat",
         name: "Boat",

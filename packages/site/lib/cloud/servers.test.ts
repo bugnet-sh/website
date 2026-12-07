@@ -34,7 +34,13 @@ const row = (over: Partial<ServerRow>): ServerRow => ({
 
 describe("the providers", () => {
     it("are named as each brand writes itself, as the stats page names them", () => {
-        expect(cloudProviders.map((p) => p.name)).toEqual(["Boat", "E2B", "boxd", "Lium"]);
+        expect(cloudProviders.map((p) => p.name)).toEqual([
+            "Bugnet",
+            "Boat",
+            "E2B",
+            "boxd",
+            "Lium",
+        ]);
         for (const p of cloudProviders) expect(providerLabel(p.id)).toBe(p.name);
     });
 
@@ -92,6 +98,16 @@ describe("cloudServers", () => {
         expect(s?.user).toBe("root");
         expect(s?.size).toEqual({ name: "small", vcpu: 2, memoryMiB: 4096, diskGiB: 111 });
         expect(s?.provider.location).toBe("Germany, Finland or France");
+    });
+
+    it("shows Bugnet's own server as Bugnet in Paris, France, with no link", () => {
+        const [s] = cloudServers([row({ provider: "self", size: "2x2" })]);
+        expect(s?.provider).toEqual({
+            id: "self",
+            name: "Bugnet",
+            url: null,
+            location: "Paris, France",
+        });
     });
 
     it("shows a provider the site has no entry for under the router's name, with no link", () => {

@@ -12,6 +12,7 @@ import type {
 import { formatCount, months } from "./view";
 
 const providers: Record<string, string> = {
+    self: "Bugnet",
     boat: "Boat",
     e2b: "E2B",
     koyeb: "Koyeb",

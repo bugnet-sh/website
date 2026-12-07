@@ -17,6 +17,10 @@ describe("labels", () => {
         expect(providerLabel("<img src=x>")).toBe("<img src=x>");
     });
 
+    it("names Bugnet's own server Bugnet", () => {
+        expect(providerLabel("self")).toBe("Bugnet");
+    });
+
     it("words a session's status, failed ones as bad", () => {
         expect(statusText({ status: "running", endReason: null })).toEqual({
             text: "Running",
