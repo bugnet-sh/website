@@ -9,7 +9,7 @@ Bugnet is a hackathon project. This page explains what data Bugnet handles when 
 - There are no accounts. We never ask for your name, email or phone number.
 - When you pay, we see your Solana wallet address. Payments are public on Solana, and nobody can erase them.
 - We use IP addresses to rate-limit requests and stop abuse.
-- Your sandbox runs on our own server or at one of the providers named below. Everything in it is deleted at the deadline. A summary and the logs stay on your session page for 48 hours, unless you delete them.
+- Your sandbox runs on our sandbox server or at one of the providers named below. Everything in it is deleted at the deadline. A summary and the logs stay on your session page for 48 hours, unless you delete them.
 - Some traffic passes through our servers in readable form: SSH, previews, file transfers, and traffic to hosts you chose for a secret.
 - The bugnet.sh website sets no cookies and runs no analytics.
 - The public stats page at bugnet.sh/stats lists each sandbox and payment of the last 30 days with its wallet address and transaction link, never what was run.
@@ -104,7 +104,7 @@ Some of your traffic goes through Bugnet, and our servers can read it:
 
 We relay this traffic and don't save copies of it.
 
-Other internet traffic from your sandbox leaves through the provider's network. We don't see it, but the provider may. On our own server it leaves from our server's address. We don't read or save it, but we count it, as described under [Abuse](#abuse).
+Other internet traffic from your sandbox leaves through the network of the server that runs it. At a provider, we don't see it, but the provider may. On our sandbox server, it leaves from the server's address through Scaleway's network, and Scaleway's resolvers answer its DNS lookups. We don't read or save it, but we count it, as described under [Abuse](#abuse).
 
 If you or your code expose the sandbox some other way, that traffic does not go through Bugnet. You are responsible for it.
 
@@ -115,7 +115,7 @@ You reach our providers only through Bugnet. Boat's terms require this for Boat.
 A preview is a site that a Bugnet user's code serves from their sandbox. That code belongs to the user, not to us.
 
 - The warning page shows when the sandbox started, when it ends, and its source (repository and commit) when known.
-- Your requests pass through our edge and the provider to the sandbox. The code there receives your requests and your IP address. The user who started the sandbox is responsible for what it does with them.
+- Your requests pass through our edge and the server that runs the sandbox. The code there receives your requests and your IP address. The user who started the sandbox is responsible for what it does with them.
 - Don't enter passwords, keys or payment details unless you started the sandbox yourself.
 
 ### Your session page {#session-page}
@@ -126,7 +126,7 @@ Each sandbox has a session page (see the [Terms](/terms#session-page)).
   - a summary of what Bugnet saw: tool calls (name, time and outcome, never their arguments), your Bugnet payments (amounts and transaction links), previews, transfers, SSH sessions and calls to your secret hosts;
   - the logs: the first 1 KiB of each command, and the last 64 KiB of each command's output and error streams, up to 4 MiB per sandbox. When our storage for session pages is nearly full, new pages keep only the last 8 KiB per stream. Control characters are removed, and known secret formats are hidden. That is best effort.
 - **What is not on it:** your wallet address, the sandbox handle, IP addresses and provider names. Each transaction link opens a public explorer, and that explorer shows the paying wallet.
-- **Other traffic:** internet traffic from your sandbox that does not pass through our servers is not seen by Bugnet and not on the page.
+- **Other traffic:** your sandbox's other internet traffic is not on the page.
 - **Who can see it:** anyone with the full link. The secret part of the link sits after `#`, so browsers never send it to our servers, and our servers never log it. Your agent can replace the link, which turns the old one off.
 - **How long:** live while the sandbox runs, then 48 hours after it ends. **Delete now** removes it at once.
 - **Flagged sandboxes:** if a sandbox is flagged for abuse, we keep a private copy for our operators for 30 days, even after the page is deleted or you press Delete now. It is never shown publicly.
@@ -144,7 +144,7 @@ You give a secret, such as an API token, through a one-time secret link or throu
 
 ### Abuse {#abuse}
 
-We keep the abuse signals our providers send. On our own server we watch each sandbox's network ourselves. We count its connections, packets and destination addresses, never what it sends. When the counts show a scan, a flood, mining or a forged source address, we end the sandbox and keep the counts, its top destination addresses and the times as evidence. For each wallet we also keep a log of blocks, strikes and notes, with evidence. The evidence never includes secrets. For a sandbox flagged for abuse, we keep its session record (summary and logs) privately for 30 days.
+We keep the abuse signals our providers send. On our sandbox server we watch each sandbox's network ourselves. We count its connections, packets and destination addresses, never what it sends. When the counts show a scan, a flood, mining or a forged source address, we end the sandbox and keep the counts, its top destination addresses and the times as evidence. For each wallet we also keep a log of blocks, strikes and notes, with evidence. The evidence never includes secrets. For a sandbox flagged for abuse, we keep its session record (summary and logs) privately for 30 days.
 
 Abuse reports to support@bugnet.org usually include a preview URL, a transfer link or a provider's notice. We use them to find the sandbox and the wallet that paid for it. When a sandbox is used for abuse, we end it, keep the payment and block the wallet. The [Terms](/terms) say what counts as abuse.
 
@@ -177,7 +177,7 @@ When you email us, we get your address, your message and any attachments. We use
 
 ### The bugnet.sh website {#website}
 
-bugnet.sh is a set of static pages on our own server. It sets no cookies, runs no analytics and makes no requests to other companies. Our front proxy logs connections to it.
+bugnet.sh is a set of static pages on our EU server. It sets no cookies, runs no analytics and makes no requests to other companies. Our front proxy logs connections to it.
 
 ### The public stats page {#stats-page}
 
@@ -212,7 +212,7 @@ Your wallet extension, such as Phantom or Solflare, is your own software with it
 Some blocks happen automatically:
 
 - **Abuse report from a provider.** If a provider reports abuse on a sandbox, the sandbox ends. Every wallet that paid for it is blocked until a person lifts the block. Those wallets' other running sandboxes may stop too.
-- **Strikes and refused orders.** Repeated strikes give a timed block. A wallet gets a strike, for example, when we lose control of a sandbox it paid for that is still running, or when our server ends its sandbox for a scan, a flood, mining or a forged source address. Many orders refused in a short time, because the wallet ran too many sandboxes or started them too fast, also give a timed block.
+- **Strikes and refused orders.** Repeated strikes give a timed block. A wallet gets a strike, for example, when we lose control of a sandbox it paid for that is still running, or when our sandbox server ends its sandbox for a scan, a flood, mining, a forged source address or sending at a network cap. Many orders refused in a short time, because the wallet ran too many sandboxes or started them too fast, also give a timed block.
 
 A blocked wallet can't buy sandboxes. Timed blocks end on their own. A person can review and lift any block, and every operator action is logged. If you think a block is wrong, email support@bugnet.org with the wallet address and an order ID.
 
@@ -220,7 +220,7 @@ A blocked wallet can't buy sandboxes. Timed blocks end on their own. A person ca
 
 ### Sandbox providers {#providers}
 
-For each run, our router picks our own server or one of these providers. Our tools don't tell you which one. Whichever runs your sandbox receives everything in it:
+For each run, our router picks our sandbox server or one of these providers. Our tools don't tell you which one. Whichever runs your sandbox receives everything in it:
 
 - your code and files
 - the commands we run and their output
@@ -229,7 +229,7 @@ For each run, our router picks our own server or one of these providers. Our too
 
 | Provider | Company | Where sandboxes run |
 |---|---|---|
-| Bugnet's own server, CPU sandboxes | Bugnet runs it, on a dedicated server rented from OneProvider | Paris, France, in a data center run by Scaleway |
+| Bugnet's sandbox server, CPU sandboxes | Bugnet runs it, on a dedicated server rented from OneProvider (BrainStorm Network Inc., Canada) | Paris, France, in a data center run by Scaleway |
 | Boat (boat.dev) | Dedale AI, Corp., United States | Germany, Finland or France. We can't choose the region. We turn snapshots off. |
 | E2B (e2b.dev) | FoundryLabs, Inc., United States | United States, in E2B's US-West-1 region |
 | boxd (boxd.sh) | Azin Tech Operating Company B.V., Netherlands | Frankfurt, Germany, on servers from Latitude.sh LLC (United States) |
@@ -241,7 +241,7 @@ Providers use other companies too. Boat names OVH, Hetzner and Cloudflare. Each 
 
 ### Others {#processors}
 
-- **Our servers.** Bugnet's services run on one rented server in the EU. That includes the website, MCP gateway, router, payments, edges, SSH gateway, egress proxy and their databases. CPU sandboxes run on our own server in Paris (see [Sandbox providers](#providers)).
+- **Our servers.** Bugnet's services run on one rented server in the EU. That includes the website, MCP gateway, router, payments, edges, SSH gateway, egress proxy and their databases. CPU sandboxes run on a second rented server, our sandbox server in Paris (see [Sandbox providers](#providers)).
 - **Grafana Labs** (EU region): traces, only if we turn them on.
 - **A Solana RPC service:** sends our payment and refund transactions to Solana.
 - **The Solana network:** payments and refunds are public (see [On the Solana blockchain](#blockchain)).
@@ -296,7 +296,7 @@ You can ask us for a copy of your data, ask us to fix it, or ask us to delete it
 
 ## Changes {#changes}
 
-Our list of providers will change. CPU sandboxes now run on our own server, and the other CPU providers leave this page once their last sandboxes end. There are no accounts, so we can't tell you directly. We will update this page and the date at the top.
+Our list of providers will change. CPU sandboxes now run on our sandbox server, and the other CPU providers leave this page once their last sandboxes end. There are no accounts, so we can't tell you directly. We will update this page and the date at the top.
 
 ## Contact {#contact}
 
