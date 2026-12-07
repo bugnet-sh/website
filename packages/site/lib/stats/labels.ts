@@ -116,7 +116,7 @@ const limits: { key: LimitKey; label: string; format: Format; tip?: string }[] =
         key: "wallet.max_concurrent",
         label: "Sandboxes running at once, per wallet",
         format: "count",
-        tip: "Starting a sixth waits until one ends.",
+        tip: "Past this, a new start is refused until one ends.",
     },
     { key: "wallet.starts_per_hour", label: "Starts per hour, per wallet", format: "count" },
     { key: "wallet.starts_per_day", label: "Starts per day, per wallet", format: "count" },

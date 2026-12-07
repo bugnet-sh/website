@@ -59,6 +59,12 @@ describe("labels", () => {
         expect(rows.map((r) => r.key)).toEqual(["wallet.max_concurrent", "sandbox.max_secrets"]);
     });
 
+    it("words the wallet cap's tip so it holds at any cap", () => {
+        const [row] = limitRows({ "wallet.max_concurrent": 1_000_000 });
+        expect(row?.value).toBe("1,000,000");
+        expect(row?.tip).toBe("Past this, a new start is refused until one ends.");
+    });
+
     it("takes the median of the days that had sessions end", () => {
         expect(median([0, 300, 100, 0, 200])).toBe(200);
         expect(median([100, 0, 301])).toBe(200);
