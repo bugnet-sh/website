@@ -24,3 +24,30 @@ export function internalRefs(text: string): string[] {
         return found ? [found[0]] : [];
     });
 }
+
+// Sandbox providers and the companies behind them, named only in the privacy notice
+const hosts: readonly RegExp[] = [
+    /\bBoat\b/,
+    /\bE2B\b/i,
+    /\bboxd\b/i,
+    /\bLium\b/i,
+    /\bKoyeb\b/i,
+    /\bOneProvider\b/i,
+    /\bBrainStorm Network\b/i,
+    /\bScaleway\b/i,
+    /\bDedale\b/i,
+    /\bFoundryLabs\b/i,
+    /\bAzin\b/i,
+    /\bDatura\b/i,
+    /\bLatitude\.sh\b/i,
+    /\bHetzner\b/i,
+    /\bOVH\b/i,
+];
+
+/** Each provider or host name found in the text, empty when there is none */
+export function hostNames(text: string): string[] {
+    return hosts.flatMap((name) => {
+        const found = name.exec(text);
+        return found ? [found[0]] : [];
+    });
+}

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { internalRefs } from "../../test/internal-refs";
+import { hostNames, internalRefs } from "../../test/internal-refs";
 import { readDoc } from "./doc-file";
 import { docBySlug, docs, type Doc } from "./docs";
 import { tocOf } from "./toc";
@@ -11,6 +11,7 @@ import { tocOf } from "./toc";
 const dir = fileURLToPath(new URL("../../content/docs", import.meta.url));
 const read = (doc: Doc) => readDoc(doc, dir);
 const install = docBySlug("install") as Doc;
+const terms = fileURLToPath(new URL("../../content/legal/terms.md", import.meta.url));
 
 describe("docs content", () => {
     it("names none of the team's own files, notes or sessions, front matter included", () => {
@@ -20,6 +21,18 @@ describe("docs content", () => {
             expect(file, doc.file).toMatch(/^---\ntitle: [^\n]+\n---\n/);
             expect(read(doc).body, doc.file).not.toMatch(/<!--|PENDING/);
         }
+    });
+
+    it("names no sandbox provider or host, in the docs or the terms", () => {
+        expect(hostNames("rented from OneProvider in Scaleway's data center, like boxd")).toEqual([
+            "boxd",
+            "OneProvider",
+            "Scaleway",
+        ]);
+        for (const doc of docs) {
+            expect(hostNames(readFileSync(join(dir, doc.file), "utf8")), doc.file).toEqual([]);
+        }
+        expect(hostNames(readFileSync(terms, "utf8")), "terms.md").toEqual([]);
     });
 
     it("has a section for each client the landing page links to", () => {
