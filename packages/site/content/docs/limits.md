@@ -31,7 +31,7 @@ CPU sandboxes run on Bugnet's own server in Paris.
 - Each sandbox's network is capped at 100 Mbit/s and 20,000 packets a second, each way.
 - A sandbox that scans, floods, mines crypto or forges its source address is ended with no refund,
   and its wallet gets a strike.
-- A load test held at that cap toward fewer than 4 addresses for 5 minutes ends the same way.
+- A load test held at either cap toward fewer than 4 addresses for 5 minutes ends the same way.
 
 ## Time {#time}
 
