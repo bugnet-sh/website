@@ -6,6 +6,14 @@ import { DEFAULT_LIMITS, OutputBuffer, type Line } from "./output.js";
 const o = (t: string, cr = false) => ({ s: "o" as const, t, cr });
 const e = (t: string, cr = false) => ({ s: "e" as const, t, cr });
 
+// This thread's CPU time for the call, which a loaded runner does not stretch as it does wall time
+function cpuMs(run: () => void): number {
+    const before = process.threadCpuUsage();
+    run();
+    const { user, system } = process.threadCpuUsage(before);
+    return (user + system) / 1_000;
+}
+
 describe("OutputBuffer", () => {
     it("joins a split line across frames", () => {
         const b = new OutputBuffer();
@@ -43,10 +51,11 @@ describe("OutputBuffer", () => {
 
     it("cuts one enormous line quickly", () => {
         const b = new OutputBuffer();
-        const started = performance.now();
-        b.apply(o("x".repeat(3 * 1024 * 1024)));
-        b.apply(o("more"));
-        expect(performance.now() - started).toBeLessThan(500);
+        const spent = cpuMs(() => {
+            b.apply(o("x".repeat(3 * 1024 * 1024)));
+            b.apply(o("more"));
+        });
+        expect(spent).toBeLessThan(500);
         expect(b.lines).toHaveLength(1);
         expect(b.lines[0]!.t).toHaveLength(DEFAULT_LIMITS.maxLineChars + 1);
         expect(b.lines[0]!.t.endsWith("…")).toBe(true);
@@ -83,9 +92,10 @@ describe("OutputBuffer", () => {
     it("absorbs an 8 MiB flood within the char cap", () => {
         const b = new OutputBuffer();
         const chunk = `${"y".repeat(79)}\n`.repeat(1024);
-        const started = performance.now();
-        for (let i = 0; i < (8 * 1024 * 1024) / chunk.length; i++) b.apply(o(chunk));
-        expect(performance.now() - started).toBeLessThan(1500);
+        const spent = cpuMs(() => {
+            for (let i = 0; i < (8 * 1024 * 1024) / chunk.length; i++) b.apply(o(chunk));
+        });
+        expect(spent).toBeLessThan(1500);
         expect(b.text().length).toBeLessThanOrEqual(DEFAULT_LIMITS.maxChars);
         expect(b.droppedLines).toBeGreaterThan(0);
     });

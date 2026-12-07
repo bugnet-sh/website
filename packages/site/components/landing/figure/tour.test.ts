@@ -28,11 +28,13 @@ it("draws a running sandbox in the still pose: every line typed, the dial part w
 });
 
 it("empties the chamber only behind the shut shutter", () => {
-    for (const t of times(14, PERIOD)) {
+    const emptying = times(14, PERIOD).flatMap((t) => {
         const [now, next] = [poseAt(t), poseAt(t + 0.01)];
         const emptied = now.inChamber !== next.inChamber || (now.screen > 0 && next.screen === 0);
-        if (emptied) expect(now.shutter).toBe(1);
-    }
+        return emptied ? [{ t, shutter: now.shutter }] : [];
+    });
+    expect(emptying.length).toBeGreaterThan(0);
+    expect(emptying.filter(({ shutter }) => shutter !== 1)).toEqual([]);
 });
 
 it("runs the dial forward to the deadline, then the shutter comes down", () => {

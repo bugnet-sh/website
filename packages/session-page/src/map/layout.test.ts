@@ -252,12 +252,11 @@ describe.each(models)("layoutMap(%s)", (name, model) => {
                 expect(p.r, p.node.id).toBeGreaterThanOrEqual(12);
                 expect(p.r, p.node.id).toBeLessThanOrEqual(36);
             }
-            for (const a of others) {
-                for (const b of others) {
-                    if (a.node.count >= b.node.count) {
-                        expect(a.r, `${a.node.id} and ${b.node.id}`).toBeGreaterThanOrEqual(b.r);
-                    }
-                }
+            const pairs = others.flatMap((a) =>
+                others.filter((b) => a.node.count >= b.node.count).map((b) => [a, b] as const),
+            );
+            for (const [a, b] of pairs) {
+                expect(a.r, `${a.node.id} and ${b.node.id}`).toBeGreaterThanOrEqual(b.r);
             }
         });
 

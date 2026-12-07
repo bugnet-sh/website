@@ -16,6 +16,7 @@ function sessionStore(): Storage | null {
 function loadFaces(): void {
     document.fonts?.forEach((face) => {
         // A face that fails to load falls back to the next family in its stack
+        // eslint-disable-next-line test-honesty/no-empty-catch -- the stack is the fallback
         face.load().catch(() => {});
     });
 }

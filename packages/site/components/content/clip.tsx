@@ -9,6 +9,7 @@ const IN_VIEW = 0.5;
 /** Plays a clip that is on screen, unless the reader paused it or asks for less motion. */
 function playOrPause(el: HTMLVideoElement, seen: boolean, chosen: boolean | undefined): void {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // eslint-disable-next-line test-honesty/no-empty-catch -- a refused play leaves it paused
     if (seen && (chosen ?? !still)) el.play().catch(() => undefined);
     else el.pause();
 }
@@ -45,6 +46,7 @@ export function Clip({ src, title, note }: { src: string; title: string; note?: 
         const el = video.current;
         if (!el) return;
         chosen.current = el.paused;
+        // eslint-disable-next-line test-honesty/no-empty-catch -- a refused play leaves it paused
         if (el.paused) el.play().catch(() => undefined);
         else el.pause();
     };
