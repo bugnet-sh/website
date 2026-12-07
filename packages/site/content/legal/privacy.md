@@ -1,4 +1,4 @@
-Last updated: 17 November 2026
+Last updated: 7 December 2026
 
 # Privacy Notice {#privacy}
 
@@ -9,7 +9,7 @@ Bugnet is a hackathon project. This page explains what data Bugnet handles when 
 - There are no accounts. We never ask for your name, email or phone number.
 - When you pay, we see your Solana wallet address. Payments are public on Solana, and nobody can erase them.
 - We use IP addresses to rate-limit requests and stop abuse.
-- Your sandbox runs at one of the providers named below. Everything in it is deleted at the deadline. A summary and the logs stay on your session page for 48 hours, unless you delete them.
+- Your sandbox runs on our own server or at one of the providers named below. Everything in it is deleted at the deadline. A summary and the logs stay on your session page for 48 hours, unless you delete them.
 - Some traffic passes through our servers in readable form: SSH, previews, file transfers, and traffic to hosts you chose for a secret.
 - The bugnet.sh website sets no cookies and runs no analytics.
 - The public stats page at bugnet.sh/stats lists each sandbox and payment of the last 30 days with its wallet address and transaction link, never what was run.
@@ -87,7 +87,7 @@ Each public entry point counts requests per IP address, to rate-limit and stop a
 
 - **What you run.** We look up the repository or model you name, its revision and the kind of workload, so we can size and price the sandbox. We keep a hash of the entry command, never its text. The sandbox record keeps the repository or model name and revision with the payer's wallet.
 - **Usage.** After a run we record peak memory, CPU time and disk use. This improves later estimates.
-- **Contents.** Your code, files and everything your code writes live at the provider. Everything in the sandbox is deleted at the deadline, or sooner if you stop it. We never pause or snapshot it, so download what you need before the deadline.
+- **Contents.** Your code, files and everything your code writes live on the server that runs your sandbox. Everything in the sandbox is deleted at the deadline, or sooner if you stop it. We never snapshot it, so download what you need before the deadline.
 - **Commands.** We keep each job's state, exit code and byte counts. Output streams stay until 10 minutes after the deadline, so your agent can read them. For your [session page](#session-page) we also keep the first 1 KiB of each command and the end of its output, cleaned and with known secret formats hidden.
 - **Files.** Small files go through our gateway. Bigger files use a one-time transfer link, which our edge streams without storing the file. We keep a hash of each transfer link for 30 days so we can trace abuse reports.
 - **Private repositories.** If you give us a GitHub token, we fetch the repository through our egress proxy and stream it into your sandbox. We don't store it.
@@ -104,7 +104,7 @@ Some of your traffic goes through Bugnet, and our servers can read it:
 
 We relay this traffic and don't save copies of it.
 
-Other internet traffic from your sandbox leaves through the provider's network. We don't see it, but the provider may.
+Other internet traffic from your sandbox leaves through the provider's network. We don't see it, but the provider may. On our own server it leaves from our server's address. We don't read or save it, but we count it, as described under [Abuse](#abuse).
 
 If you or your code expose the sandbox some other way, that traffic does not go through Bugnet. You are responsible for it.
 
@@ -144,7 +144,7 @@ You give a secret, such as an API token, through a one-time secret link or throu
 
 ### Abuse {#abuse}
 
-We keep the abuse signals our providers send. For each wallet we also keep a log of blocks, strikes and notes, with evidence. The evidence never includes secrets. For a sandbox flagged for abuse, we keep its session record (summary and logs) privately for 30 days.
+We keep the abuse signals our providers send. On our own server we watch each sandbox's network ourselves. We count its connections, packets and destination addresses, never what it sends. When the counts show a scan, a flood, mining or a forged source address, we end the sandbox and keep the counts, its top destination addresses and the times as evidence. For each wallet we also keep a log of blocks, strikes and notes, with evidence. The evidence never includes secrets. For a sandbox flagged for abuse, we keep its session record (summary and logs) privately for 30 days.
 
 Abuse reports to support@bugnet.org usually include a preview URL, a transfer link or a provider's notice. We use them to find the sandbox and the wallet that paid for it. When a sandbox is used for abuse, we end it, keep the payment and block the wallet. The [Terms](/terms) say what counts as abuse.
 
@@ -212,7 +212,7 @@ Your wallet extension, such as Phantom or Solflare, is your own software with it
 Some blocks happen automatically:
 
 - **Abuse report from a provider.** If a provider reports abuse on a sandbox, the sandbox ends. Every wallet that paid for it is blocked until a person lifts the block. Those wallets' other running sandboxes may stop too.
-- **Strikes and refused orders.** Repeated strikes give a timed block. A wallet gets a strike, for example, when we lose control of a sandbox it paid for that is still running. Many orders refused in a short time, because the wallet ran too many sandboxes or started them too fast, also give a timed block.
+- **Strikes and refused orders.** Repeated strikes give a timed block. A wallet gets a strike, for example, when we lose control of a sandbox it paid for that is still running, or when our server ends its sandbox for a scan, a flood, mining or a forged source address. Many orders refused in a short time, because the wallet ran too many sandboxes or started them too fast, also give a timed block.
 
 A blocked wallet can't buy sandboxes. Timed blocks end on their own. A person can review and lift any block, and every operator action is logged. If you think a block is wrong, email support@bugnet.org with the wallet address and an order ID.
 
@@ -220,7 +220,7 @@ A blocked wallet can't buy sandboxes. Timed blocks end on their own. A person ca
 
 ### Sandbox providers {#providers}
 
-For each run, our router picks one of these providers. Our tools don't tell you which one. The provider receives everything in your sandbox:
+For each run, our router picks our own server or one of these providers. Our tools don't tell you which one. Whichever runs your sandbox receives everything in it:
 
 - your code and files
 - the commands we run and their output
@@ -229,6 +229,7 @@ For each run, our router picks one of these providers. Our tools don't tell you 
 
 | Provider | Company | Where sandboxes run |
 |---|---|---|
+| Bugnet's own server, CPU sandboxes | Bugnet runs it, on a dedicated server rented from OneProvider | Paris, France, in a data center run by Scaleway |
 | Boat (boat.dev) | Dedale AI, Corp., United States | Germany, Finland or France. We can't choose the region. We turn snapshots off. |
 | E2B (e2b.dev) | FoundryLabs, Inc., United States | United States, in E2B's US-West-1 region |
 | boxd (boxd.sh) | Azin Tech Operating Company B.V., Netherlands | Frankfurt, Germany, on servers from Latitude.sh LLC (United States) |
@@ -240,7 +241,7 @@ Providers use other companies too. Boat names OVH, Hetzner and Cloudflare. Each 
 
 ### Others {#processors}
 
-- **Our server.** All Bugnet services run on one rented server in the EU. That includes the website, MCP gateway, router, payments, edges, SSH gateway, egress proxy and their databases.
+- **Our servers.** Bugnet's services run on one rented server in the EU. That includes the website, MCP gateway, router, payments, edges, SSH gateway, egress proxy and their databases. CPU sandboxes run on our own server in Paris (see [Sandbox providers](#providers)).
 - **Grafana Labs** (EU region): traces, only if we turn them on.
 - **A Solana RPC service:** sends our payment and refund transactions to Solana.
 - **The Solana network:** payments and refunds are public (see [On the Solana blockchain](#blockchain)).
@@ -295,7 +296,7 @@ You can ask us for a copy of your data, ask us to fix it, or ask us to delete it
 
 ## Changes {#changes}
 
-Our list of providers will change. After the hackathon, Bugnet plans to move to its own sandboxes, and this page will change with it. There are no accounts, so we can't tell you directly. We will update this page and the date at the top.
+Our list of providers will change. CPU sandboxes now run on our own server, and the other CPU providers leave this page once their last sandboxes end. There are no accounts, so we can't tell you directly. We will update this page and the date at the top.
 
 ## Contact {#contact}
 

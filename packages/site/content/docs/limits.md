@@ -14,6 +14,25 @@ Your agent quotes the exact price before you approve.
   quote, and a running sandbox cannot add one later.
 - Everything is deleted at the deadline. Unused time is not refunded when you stop early.
 
+## CPU sandboxes {#cpu-sandboxes}
+
+CPU sandboxes run on Bugnet's own server in Paris.
+
+- The CPU has AVX but no AVX2. Software built only for x86-64-v3 stops with an illegal instruction.
+- The xlarge packages have 4 vCPU and 12 GiB of memory.
+- A sandbox idle for a minute is paused. The next call, preview request or packet wakes it in
+  milliseconds.
+- A paused sandbox runs briefly every 30 seconds, so a timer in a background process may fire up
+  to 30 seconds late.
+- If the server runs short of memory, it may end a sandbox, with a full refund.
+
+### Network {#network}
+
+- Each sandbox's network is capped at 100 Mbit/s and 20,000 packets a second, each way.
+- A sandbox that scans, floods, mines crypto or forges its source address is ended with no refund,
+  and its wallet gets a strike.
+- A load test held at that cap toward fewer than 4 addresses for 5 minutes ends the same way.
+
 ## Time {#time}
 
 | What                                         | Limit                                                        |
@@ -24,7 +43,8 @@ Your agent quotes the exact price before you approve.
 | `bugnet_extend` with autopay on              | Waits for autopay's own extension, up to about 12 minutes    |
 | Every other tool call                        | Answers within 45 seconds                                    |
 | A quote                                      | Valid for 10 minutes                                         |
-| One payment, CPU sandbox                     | Up to 120 minutes                                            |
+| One payment, CPU sandbox                     | Up to 24 hours                                               |
+| A CPU sandbox, extensions included           | 24 hours at most                                             |
 | One payment, GPU sandbox                     | 10 minutes                                                   |
 | An extension                                 | 10 minutes                                                   |
 | An unpaid order                              | Expires after 15 minutes                                     |
