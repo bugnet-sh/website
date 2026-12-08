@@ -149,12 +149,7 @@ export function ArchitectureDiagram() {
                 lines={["Free check, quotes,", "exact-price approval"]}
                 ink="tool"
             />
-            <Node
-                x={510}
-                y={60}
-                title="Router"
-                lines={["Picks a provider by", "cost and health"]}
-            />
+            <Node x={510} y={60} title="Router" lines={["CPU on our server,", "GPU in a cloud"]} />
             <Node
                 x={270}
                 y={330}
@@ -273,7 +268,7 @@ const parts: { title: string; text: string; ink: Ink; via?: string }[] = [
         ink: "tool",
         via: "MCP",
     },
-    { title: "Router", text: "Picks a provider by cost and health", ink: "line" },
+    { title: "Router", text: "Starts CPU on our own server, GPU in a cloud", ink: "line" },
     {
         title: "Sandbox",
         text: "Cloud Linux, deleted at the deadline",

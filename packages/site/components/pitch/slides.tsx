@@ -44,7 +44,7 @@ export const steps = [
     },
     {
         head: "Pay",
-        text: "You pay in USDC on Solana, by link in Phantom or Solflare, or with Touch ID from a local wallet.",
+        text: "You pay in USDC on Solana, at the pay link from any Solana wallet, or with Touch ID from a local wallet.",
     },
     {
         head: "Run",
@@ -59,7 +59,7 @@ export const today: { head: string; text: string }[] = [
     },
     {
         head: "Mainnet",
-        text: "Pay, start, run, preview, stop and refund work end to end with real USDC on our test stack.",
+        text: "Pay, start, run, preview, stop and refund work end to end with real USDC in production since November.",
     },
     {
         head: "x402",
@@ -79,21 +79,25 @@ export const founder: { value: string; label: string; accent?: boolean }[] = [
 
 export const wins = ["EDU Chain Semester 3", "HackaTRON", "Sui Overflow 2025"];
 
-export const roadmap: { step: string; text: string; stage: "now" | "next" | "last" }[] = [
+export const roadmap: { step: string; text: string; stage: "done" | "now" | "last" }[] = [
     {
-        step: "Today",
+        step: "Rented clouds",
         text: "Sandbox time bought from cloud providers and sold per run.",
+        stage: "done",
+    },
+    {
+        step: "GPU sandboxes",
+        text: "Machines with GPUs for AI models, rented from a cloud provider.",
         stage: "now",
     },
     {
-        step: "Our own servers",
-        text: "Runs move from rented clouds onto machines we operate.",
-        stage: "next",
+        step: "Our own server",
+        text: "CPU sandboxes run as microVMs on a server we operate.",
+        stage: "now",
     },
-    { step: "GPU sandboxes", text: "Machines with GPUs for AI models.", stage: "next" },
     {
         step: "An open network",
-        text: "Anyone can be a sandbox provider on their own machine and get paid per run. It is the hardest step, because untrusted code has to stay isolated on machines we don't control.",
+        text: "Anyone can lend hardware and earn USDC running sandboxes on their own machine. It is the hardest step, because untrusted code has to stay isolated on machines we don't control.",
         stage: "last",
     },
 ];
@@ -240,7 +244,7 @@ function Facts() {
     );
 }
 
-/** The roadmap as one track, from today's rented clouds to the open network */
+/** The roadmap as one track, from rented clouds to the open network */
 function Roadmap() {
     return (
         <ol>
@@ -256,8 +260,8 @@ function Roadmap() {
                         <span
                             className={cx(
                                 "size-[max(10px,1cqi)] shrink-0 border-(length:--hairline)",
+                                r.stage === "done" && "border-text-muted bg-text-muted",
                                 r.stage === "now" && "border-text bg-text",
-                                r.stage === "next" && "border-text-muted",
                                 r.stage === "last" && "border-accent bg-accent",
                             )}
                         />
@@ -405,7 +409,7 @@ export function pitchSlides(): ReactElement[] {
                         <LivePrice id="small-10m" />
                         {"\u00a0USDC for 10\u00a0minutes on 2\u00a0vCPU and 2\u00a0GiB"}
                     </>,
-                    "Ready 14 to 29\u00a0seconds after payment",
+                    "Boots in under a second on our own server",
                     "Works in any MCP client, tested with Claude Code",
                 ]}
             >
@@ -448,7 +452,7 @@ export function pitchSlides(): ReactElement[] {
                 title="Plain code, no AI."
                 lead="Your own agent does the thinking. Bugnet never sees the conversation, only the tool calls it is sent."
                 points={[
-                    "A Go router picks one of three cloud providers by cost and health",
+                    "A Go router starts CPU sandboxes as microVMs on our own server, GPU ones in a cloud",
                     "TypeScript gateway and payments, joined over Connect-RPC",
                 ]}
             >
@@ -548,7 +552,7 @@ export function pitchSlides(): ReactElement[] {
         <Slide key="business" n={12} label="Business model">
             <Split
                 title="Margin on every run."
-                lead="Bugnet buys sandbox time from cloud providers and sells it per run, at the provider's list price plus 10%, quoted live for the server the run lands on."
+                lead="CPU sandboxes run on our own server, at our own rates. GPU time is bought from a cloud provider and sold per run at its list price plus 10%, quoted live."
                 points={[
                     "API calls at cost, plus 0.003\u00a0USDC once per sandbox that buys an allowance",
                     "USDC payments are final, with no card fees or chargebacks",
@@ -561,7 +565,7 @@ export function pitchSlides(): ReactElement[] {
         <Slide key="today" n={13} label="Today">
             <Split
                 title="Working on mainnet today."
-                lead="Every step runs end to end with real USDC on our test stack."
+                lead="Every step runs end to end with real USDC in production."
             >
                 <Facts />
             </Split>
@@ -624,7 +628,7 @@ export function pitchSlides(): ReactElement[] {
         <Slide key="roadmap" n={15} label="Roadmap">
             <Split
                 title="From rented clouds to an open network."
-                lead="The core works on mainnet. Next, runs move onto our own servers, and last onto machines anyone can offer."
+                lead="The core works on mainnet, and CPU sandboxes run on our own server. Next, runs move onto machines anyone can offer."
             >
                 <Roadmap />
             </Split>
