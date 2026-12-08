@@ -216,9 +216,9 @@ itself until it calls `bugnet_redeem`.
 
 ## Prices {#prices}
 
-A sandbox comes in fixed sizes: CPU, memory, disk and minutes. Each size's price in USDC is quoted
-live, for the server Bugnet would start it on, so it can differ between servers and through the
-day.
+A sandbox comes in fixed sizes: CPU, memory, disk and minutes. A CPU size has one price, at
+Bugnet's own rates on its own server. A GPU size is quoted live for the machine Bugnet would start
+it on, so its price can change through the day.
 
 - `bugnet_assess` and `bugnet_quote` show the prices for free, before anything is paid. A quote is
   valid for 10 minutes, and its price holds for the quote and for the order you pay.
@@ -227,7 +227,7 @@ day.
 - Paid time starts when the sandbox is ready, not when you pay.
 - Stopping early does not refund the unused time.
 
-A small sandbox for ten minutes costs from under a cent to a few cents, depending on the server.
+A small sandbox for ten minutes costs under a cent.
 Each server's current prices are on [Cloud](/cloud/).
 
 ## One payment for longer work {#one-payment-for-longer-work}
@@ -237,10 +237,10 @@ quote then prices a window, the estimate in one payment up to the longest window
 whose server sells one:
 
 ```text
-60 min in one payment: $0.019855
+60 min in one payment: $0.0032
 ```
 
-That is `small-10m` on 2026-12-01: one payment and one approval for 60 minutes, where paying 10
+That is `small-10m` on 2026-12-08: one payment and one approval for 60 minutes, where paying 10
 minutes at a time takes six.
 
 - A window is the estimate rounded up to whole 10-minute blocks. [Limits](/docs/limits/#time) has

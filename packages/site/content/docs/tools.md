@@ -23,8 +23,6 @@ Your agent calls these tools on Bugnet's MCP server. Three cost money: `bugnet_s
 | `bugnet_write_file`       | Writes a file of up to 256 KiB                                          | Free | No       |
 | `bugnet_transfer`         | Makes a one-use `curl` link to move a big file in or out                | Free | Always   |
 | `bugnet_preview`          | Makes an HTTPS link to a web app running in the sandbox                 | Free | No       |
-| `bugnet_ssh`              | Lets your SSH public key in and gives you the `ssh` command             | Free | No       |
-| `bugnet_ssh_remove`       | Takes an SSH key off                                                    | Free | No       |
 | `bugnet_secret_link`      | Makes a one-time page where you type a secret, such as an API token     | Free | No       |
 | `bugnet_secrets`          | Lists the sandbox's secrets, never their values                         | Free | No       |
 | `bugnet_secret_delete`    | Deletes a secret                                                        | Free | No       |
@@ -120,11 +118,11 @@ output, and labels it as data, not instructions.
 - `bugnet_list_files` lists a folder.
 - `bugnet_read_file` reads up to 256 KiB of a file per call, as text or base64.
 - `bugnet_write_file` writes a file of up to 256 KiB, as text or base64.
-- `bugnet_transfer` makes a one-use `curl` link for a file of any size, in or out, valid for 10
+- `bugnet_transfer` makes a one-use `curl` link for a file of up to 1 GiB, in or out, valid for 10
   minutes. It checks the file's SHA-256 both ways. Downloads go to `./bugnet-downloads/` unless you
   name another file, and never overwrite a file you have.
 
-## Source, previews and SSH {#source-previews-and-ssh}
+## Source and previews {#source-previews-and-ssh}
 
 - `bugnet_fetch_source` puts the GitHub repo from the quote into the sandbox at `~/src/<repo>`.
   `bugnet_start` starts this fetch once the sandbox is ready; calling it again reports how the
@@ -133,8 +131,6 @@ output, and labels it as data, not instructions.
 - `bugnet_preview` makes an HTTPS link to a port in the sandbox, so you can open a web app or API
   running there. The link lasts until the sandbox's deadline. It works on sandboxes quoted with a
   preview.
-- `bugnet_ssh` lets your SSH public key into a ready sandbox and gives you the `ssh` command.
-  `bugnet_ssh_remove` takes a key off and closes its open connections.
 
 ## Secrets {#secrets}
 

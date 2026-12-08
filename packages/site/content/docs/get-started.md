@@ -258,7 +258,7 @@ of the output and of the errors. The agent reads the results and tells you what 
 | ------------------------- | ------------------- | ------------- |
 | Read a file               | `bugnet_read_file`  | Up to 256 KiB |
 | Write a file              | `bugnet_write_file` | Up to 256 KiB |
-| Move a big file in or out | `bugnet_transfer`   | Any size      |
+| Move a big file in or out | `bugnet_transfer`   | Up to 1 GiB   |
 
 `bugnet_list_files` lists a folder. `bugnet_transfer` makes a one-use `curl` link, valid for 10
 minutes, that checks the file's SHA-256 both ways. Claude Code asks you before each transfer, since
