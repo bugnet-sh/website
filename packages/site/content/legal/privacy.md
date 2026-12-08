@@ -1,4 +1,4 @@
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
 # Privacy Notice {#privacy}
 
@@ -58,8 +58,8 @@ We use this to:
 How paying works:
 
 - We settle payments ourselves. No payment company handles them. We pay the Solana network fees and send transactions through a Solana RPC service.
-- **`bugnet-wallet`:** the `pay` CLI keeps your key in your system keychain. It asks for Touch ID (or Windows Hello or polkit) for each payment.
-- **`bugnet`:** you pay at `pay.bugnet.sh` with a browser wallet such as Phantom or Solflare. Your key stays in your wallet.
+- **`bugnet-wallet`:** the `pay` CLI keeps your key in your system keychain. It asks for Touch ID (or Windows Hello or polkit) for each payment. With a wallet file, the bridge reads your key from that file on your computer and signs there, within caps you set.
+- **`bugnet`:** you pay at `pay.bugnet.sh` from any Solana wallet: send to the order's address, scan its QR code with a phone wallet, or use a browser wallet such as Phantom or Solflare. Your key stays in your wallet.
 - We never see your private key.
 - If you pay someone else's pay link, your wallet becomes the payer for that order. Any refunds, strikes and blocks for that order go to your wallet.
 

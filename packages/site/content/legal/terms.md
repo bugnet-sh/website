@@ -1,4 +1,4 @@
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
 # Bugnet Terms of Service and Acceptable Use {#terms}
 
@@ -8,7 +8,7 @@ These terms cover Bugnet: the Bugnet MCP server, the `bugnet` and `bugnet-wallet
 
 - Bugnet is a hackathon project. It rents your AI agent a temporary cloud sandbox, on Bugnet's own server or another company's, paid per run in USDC on Solana.
 - Installing or connecting Bugnet means you accept these terms.
-- You see the exact price first and approve every payment.
+- You see the exact price first. Every payment needs your approval, or a budget you set for autopay.
 - Your `sbx_` handle is the key to your sandbox. Keep it private.
 - Everything in the sandbox is deleted at the deadline. Download what you need first. A summary and the logs stay on your [session page](#session-page) for 48 hours, unless you delete them.
 - Refunds are automatic in the cases listed under [Refunds](#refunds).
@@ -47,7 +47,7 @@ Other links work like keys too: the claim used with `bugnet_redeem`, preview lin
 
 - Bugnet takes only USDC (the classic SPL token) on Solana mainnet, through the x402 `exact` scheme. Bugnet pays the network fees.
 - Your agent shows you the exact price first. A quote is valid for 10 minutes. If the price has changed when your agent starts the sandbox, Bugnet refuses the start before charging you. If it rises after you pay, the start is refused and your payment is refunded in full. If it falls, the sandbox starts at the price you paid.
-- You approve every payment: with `bugnet-wallet`, the `pay` program on your computer pays after Touch ID or your system's equivalent; with `bugnet`, you sign the pay link with a browser wallet such as Phantom or Solflare, and your agent calls `bugnet_redeem`.
+- You approve every payment, or set the caps within which the bridge pays for you: with `bugnet-wallet`, the `pay` program on your computer pays after Touch ID or your system's equivalent, or the bridge pays from a wallet file on your computer within the caps you set, with no click when you turn on autopay; with `bugnet`, you pay at the pay link from any Solana wallet.
 - `pay.bugnet.sh` is the only place you ever pay Bugnet. Any other page asking for a Bugnet payment is not ours.
 - Bugnet never holds your wallet keys. We don't run your wallet software (`pay` from pay.sh, Phantom, Solflare) or Solana, and their own terms apply.
 - Solana payments are public and final, and each one carries its order ID in a public memo. A refund is a new transfer.
