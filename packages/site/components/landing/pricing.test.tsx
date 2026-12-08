@@ -40,33 +40,26 @@ it("prices every package for its own length, which no row repeats", () => {
     expect(within(short).queryByText("Time")).toBeNull();
 });
 
-it("names each GPU coming soon in its head, with its VRAM and one small Coming soon, no price", () => {
-    showPackages([pack("cpu", 10, 50_000)]);
-    const soon = screen.getAllByRole("listitem").slice(1);
-    expect(soon.map((cell) => cell.querySelector("p")?.textContent)).toEqual([
-        "NVIDIA H100",
-        "NVIDIA A100",
-        "NVIDIA L40S",
-        "NVIDIA L4",
-    ]);
-    for (const cell of soon) {
-        expect(
-            within(cell)
-                .getAllByRole("term")
-                .map((t) => t.textContent),
-        ).toEqual(["VRAM"]);
-        expect(within(cell).getAllByText("Coming soon")).toHaveLength(1);
-        expect(cell.textContent).not.toContain("USDC");
-    }
+it("shows no cell for a GPU with no machine free, and none coming soon", () => {
+    const t4 = { ...pack("gpu-t4", 10, 0), gpu: { count: 1, memoryGiB: 16, model: "NVIDIA T4" } };
+    showPackages([pack("cpu", 10, 50_000), t4]);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.queryByText("NVIDIA T4")).toBeNull();
+    expect(screen.queryByText(/coming soon/i)).toBeNull();
 });
 
-it("pulses a skeleton for each package place while the feed loads, then the GPUs, no price", () => {
+it("says so when nothing is on sale", () => {
+    showPackages([pack("cpu", 10, 0)]);
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.getAllByText("Nothing is on sale right now.")).toHaveLength(1);
+});
+
+it("pulses a skeleton for each of the eight places while the feed loads, no price", () => {
     show({ data: null, updatedAt: null, failedAt: null });
     const cells = screen.getAllByRole("listitem");
     expect(cells).toHaveLength(8);
     expect(screen.queryByText(/USDC/)).toBeNull();
-    expect(cells.slice(0, 4).every((c) => c.querySelector(".animate-pulse"))).toBe(true);
-    expect(cells[4]?.textContent).toContain("NVIDIA H100");
+    expect(cells.every((c) => c.querySelector(".animate-pulse"))).toBe(true);
     expect(screen.queryByText(/unavailable/i)).toBeNull();
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packageFacts, pricingCells, SOON_GPUS, lengthText, type PricingCell } from "./price";
+import { packageFacts, pricingCells, lengthText } from "./price";
 import type { PackageRow } from "../stats/types";
 
 it("lists a package's parts, a GPU's model and VRAM first when it has one, its length last", () => {
@@ -51,46 +51,35 @@ describe("pricingCells", () => {
         minutes: 10,
         priceMicros,
     });
-    const names = (cells: PricingCell[]) =>
-        cells.map((c) => (c.kind === "package" ? c.p.id : `soon:${c.model}`));
+    const names = (cells: PackageRow[]) => cells.map((c) => c.id);
 
-    it("lists CPU packages from the lowest rate up, then fills with GPUs coming soon", () => {
-        expect(names(pricingCells([pack("c2", 200), pack("c1", 100)]))).toEqual([
+    it("lists CPU packages from the lowest rate up, and nothing else when no GPU is on sale", () => {
+        expect(names(pricingCells([pack("c2", 200), pack("c1", 100)]))).toEqual(["c1", "c2"]);
+    });
+
+    it("keeps at most six CPU packages and eight cells, two of them for GPUs", () => {
+        const cpu = Array.from({ length: 10 }, (_, i) => pack(`c${i}`, 100 + i));
+        const gpu = Array.from({ length: 4 }, (_, i) => pack(`g${i}`, 900 + i, `GPU ${i}`));
+        expect(names(pricingCells(cpu))).toEqual(["c0", "c1", "c2", "c3", "c4", "c5"]);
+        expect(names(pricingCells([...gpu, ...cpu]))).toEqual([
+            "c0",
             "c1",
             "c2",
-            ...SOON_GPUS.map((g) => `soon:${g.model}`),
-        ]);
-    });
-
-    it("keeps at most six CPU packages and eight cells, two of them GPUs", () => {
-        const cpu = Array.from({ length: 10 }, (_, i) => pack(`c${i}`, 100 + i));
-        const cells = pricingCells(cpu);
-        expect(cells).toHaveLength(8);
-        expect(names(cells).slice(0, 6)).toEqual(["c0", "c1", "c2", "c3", "c4", "c5"]);
-        expect(names(cells).slice(6)).toEqual(["soon:NVIDIA H100", "soon:NVIDIA A100"]);
-    });
-
-    it("puts GPUs on sale before those coming soon, and never shows one twice", () => {
-        const rows = [pack("c1", 100), pack("g1", 900, "NVIDIA L4"), pack("g0", 500, "RTX 4000")];
-        expect(names(pricingCells(rows))).toEqual([
-            "c1",
+            "c3",
+            "c4",
+            "c5",
             "g0",
             "g1",
-            "soon:NVIDIA H100",
-            "soon:NVIDIA A100",
-            "soon:NVIDIA L40S",
         ]);
+    });
+
+    it("puts the GPUs on sale after the CPU packages, from the lowest rate up", () => {
+        const rows = [pack("c1", 100), pack("g1", 900, "NVIDIA L4"), pack("g0", 500, "RTX 4000")];
+        expect(names(pricingCells(rows))).toEqual(["c1", "g0", "g1"]);
     });
 
     it("leaves out a package priced 0, which no machine can take now", () => {
         const rows = [pack("c1", 100), pack("g0", 0, "NVIDIA T4"), pack("g1", 900, "RTX 3090")];
-        expect(names(pricingCells(rows)).slice(0, 2)).toEqual(["c1", "g1"]);
-        expect(names(pricingCells(rows))).not.toContain("g0");
-    });
-
-    it("shows no prices for GPUs coming soon", () => {
-        const soon = pricingCells([]).filter((c) => c.kind === "soon");
-        expect(soon).toHaveLength(4);
-        for (const cell of soon) expect(cell).not.toHaveProperty("priceMicros");
+        expect(names(pricingCells(rows))).toEqual(["c1", "g1"]);
     });
 });
