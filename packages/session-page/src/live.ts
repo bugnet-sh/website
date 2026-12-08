@@ -144,6 +144,7 @@ export function createLive(opts: LiveOpts): Live {
         try {
             const res = await opts.api.live(t.seq, t.cursor, conn.signal);
             if (t.conn !== conn) {
+                // eslint-disable-next-line test-honesty/no-empty-catch -- the body may be closed
                 if (typeof res !== "string") res.body?.cancel().catch(() => {});
                 return;
             }

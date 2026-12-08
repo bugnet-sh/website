@@ -80,6 +80,7 @@ export function Mermaid({ source }: { source: string }) {
                 goal && target.compareDocumentPosition(goal) & Node.DOCUMENT_POSITION_FOLLOWING;
             if (below && !steered) goal.scrollIntoView({ behavior: "instant" });
         };
+        // eslint-disable-next-line test-honesty/no-empty-catch -- a diagram that fails stays code
         draw()
             .catch(() => undefined)
             .finally(() => live && setDrawing(false));

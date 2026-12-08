@@ -126,8 +126,10 @@ describe("page.css", () => {
             if (property.startsWith("--")) continue;
             expect(value, property).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
             expect(value, property).not.toMatch(/\d(px|rem|em|pt|vh|vw)\b/);
-            if (property === "font-family") expect(value).toMatch(/^var\(--font-/);
         }
+        const families = declarations.filter((d) => d.property === "font-family");
+        expect(families.length).toBeGreaterThan(0);
+        for (const { value } of families) expect(value).toMatch(/^var\(--font-/);
     });
 
     it("keeps output blocks to themselves", () => {

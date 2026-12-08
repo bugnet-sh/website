@@ -9,7 +9,7 @@ import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Browser, type Page } from "playwright-core";
+import { chromium, type Browser, type Page, type Request } from "playwright-core";
 import { docMarkdownPath } from "../lib/content/doc-markdown";
 import { docHref, docs } from "../lib/content/docs";
 import { serveSite, type Site } from "./serve";
@@ -20,6 +20,19 @@ const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 let browser: Browser;
 let site: Site;
 let fake: ChildProcess;
+
+// The fake prints its address once it listens, and a fake that exits first fails the run
+function listening(child: ChildProcess): Promise<void> {
+    return new Promise((ready, fail) => {
+        let said = "";
+        child.once("error", fail);
+        child.once("exit", (code) => fail(new Error(`fake stats exited with ${code}`)));
+        child.stdout?.on("data", (chunk: Buffer) => {
+            said += chunk.toString();
+            if (said.includes("fake stats on")) ready();
+        });
+    });
+}
 
 async function freePort(): Promise<number> {
     const probe = createServer();
@@ -36,17 +49,10 @@ beforeAll(async () => {
     fake = spawn(join(root, "..", "..", "node_modules", ".bin", "tsx"), ["scripts/fake-stats.ts"], {
         cwd: root,
         env: { ...process.env, STATS_PORT: String(port) },
-        stdio: "ignore",
+        stdio: ["ignore", "pipe", "ignore"],
         detached: true,
     });
-    for (let tries = 0; tries < 100; tries++) {
-        const up = await fetch(`http://127.0.0.1:${port}/api/stats`).then(
-            () => true,
-            () => false,
-        );
-        if (up) break;
-        await new Promise((done) => setTimeout(done, 100));
-    }
+    await listening(fake);
     site = await serveSite(join(root, "out"), port);
     try {
         browser = await chromium.launch();
@@ -68,6 +74,22 @@ afterAll(async () => {
 interface Opened {
     page: Page;
     problems: string[];
+    drained: () => Promise<void>;
+}
+
+// Resolves once every request the page started has ended, on /docs/ when the clips abort at 15 s
+function inFlight(page: Page): () => Promise<void> {
+    const pending = new Set<Request>();
+    const waiting: (() => void)[] = [];
+    const end = (request: Request) => {
+        pending.delete(request);
+        if (pending.size === 0) for (const wake of waiting.splice(0)) wake();
+    };
+    page.on("request", (request) => pending.add(request));
+    page.on("requestfinished", end);
+    page.on("requestfailed", end);
+    return () =>
+        pending.size === 0 ? Promise.resolve() : new Promise((wake) => waiting.push(wake));
 }
 
 async function open(width: number, scenario = "normal", path = "/stats/"): Promise<Opened> {
@@ -77,6 +99,7 @@ async function open(width: number, scenario = "normal", path = "/stats/"): Promi
     const problems: string[] = [];
     page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
     page.on("pageerror", (e) => problems.push(e.message));
+    const drained = inFlight(page);
     await page.addInitScript(() => {
         document.addEventListener("securitypolicyviolation", (e) =>
             console.error(`CSP: ${e.violatedDirective} ${e.blockedURI}`),
@@ -84,7 +107,25 @@ async function open(width: number, scenario = "normal", path = "/stats/"): Promi
     });
     await page.goto(`${site.url}${path}`);
     if (path === "/stats/") await page.locator("time").first().waitFor();
-    return { page, problems };
+    return { page, problems, drained };
+}
+
+// Loaded once the fonts are in and no price, server list or diagram still says it is loading
+async function settled(page: Page): Promise<void> {
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page
+        .locator("[aria-busy], [data-drawing]")
+        .or(page.getByText("Loading servers", { exact: true }))
+        .first()
+        .waitFor({ state: "detached" });
+}
+
+// A full-page shot for a human to look at
+async function shoot(page: Page, path: string, width: number): Promise<void> {
+    const dir = join(root, "screens");
+    await mkdir(dir, { recursive: true });
+    const name = path.replaceAll("/", "-").replace(/^-|-$/g, "") || "home";
+    await page.screenshot({ path: join(dir, `${name}-${width}.png`), fullPage: true });
 }
 
 const left = (page: Page, selector: string) =>
@@ -142,32 +183,49 @@ describe.skipIf(!existsSync(join(root, "out", "headers.txt")))("stats page in Ch
     }, 60_000);
 });
 
-const pages = ["/", "/cloud/", "/docs/", "/docs/paying/", "/privacy/"];
+// Docs pages open with the sidebar in the first column, the H1 in the next
+const pages = [
+    { path: "/", first: "h1" },
+    { path: "/cloud/", first: "h1" },
+    { path: "/docs/", first: "[aria-label='Docs']" },
+    { path: "/docs/paying/", first: "[aria-label='Docs']" },
+    { path: "/privacy/", first: "h1" },
+];
 
 describe.skipIf(!existsSync(join(root, "out", "headers.txt")))("content pages in Chromium", () => {
-    for (const width of [1440, 375]) {
-        it(`are quiet and fit at ${width}`, async () => {
-            for (const path of pages) {
-                const { page, problems } = await open(width, "normal", path);
-                await page.waitForLoadState("networkidle");
-                const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-                expect(wide, path).toBeLessThanOrEqual(width);
-                if (width === 1440) {
-                    const logo = await left(page, "header a[href='/']");
-                    // Docs pages open with the sidebar in the first column, the H1 in the next
-                    const first = path.startsWith("/docs/") ? "[aria-label='Docs']" : "h1";
-                    expect(await left(page, first), path).toBe(logo);
-                    expect(await left(page, "footer svg"), path).toBe(logo);
-                }
-                expect(problems, path).toEqual([]);
-                const dir = join(root, "screens");
-                await mkdir(dir, { recursive: true });
-                const name = path.replaceAll("/", "-").replace(/^-|-$/g, "") || "home";
-                await page.screenshot({ path: join(dir, `${name}-${width}.png`), fullPage: true });
-                await page.context().close();
-            }
-        }, 60_000);
-    }
+    // A page must still be quiet as it closes, after its requests and the screenshot have ended
+    it("are quiet, fit and line up with the logo at 1440", async () => {
+        for (const { path, first } of pages) {
+            const { page, problems, drained } = await open(1440, "normal", path);
+            await settled(page);
+            await drained();
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(wide, path).toBeLessThanOrEqual(1440);
+            const logo = await left(page, "header a[href='/']");
+            expect(await left(page, first), path).toBe(logo);
+            expect(await left(page, "footer svg"), path).toBe(logo);
+            expect(problems, path).toEqual([]);
+            await shoot(page, path, 1440);
+            await drained();
+            expect(problems, path).toEqual([]);
+            await page.context().close();
+        }
+    }, 60_000);
+
+    it("are quiet and fit at 375", async () => {
+        for (const { path } of pages) {
+            const { page, problems, drained } = await open(375, "normal", path);
+            await settled(page);
+            await drained();
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(wide, path).toBeLessThanOrEqual(375);
+            expect(problems, path).toEqual([]);
+            await shoot(page, path, 375);
+            await drained();
+            expect(problems, path).toEqual([]);
+            await page.context().close();
+        }
+    }, 60_000);
 
     it("copies each docs page's Markdown from the button in its title row", async () => {
         for (const doc of docs) {

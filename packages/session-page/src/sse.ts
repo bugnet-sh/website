@@ -129,6 +129,7 @@ export async function readSse(
         if (f) onFrame(f);
     });
     const stop = (): void => {
+        // eslint-disable-next-line test-honesty/no-empty-catch -- the stream may already be closed
         reader.cancel().catch(() => {});
     };
     signal.addEventListener("abort", stop, { once: true });

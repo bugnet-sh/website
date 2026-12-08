@@ -140,7 +140,9 @@ task_hours = 4  # most paid time one sandbox may have: default 4, at most 24
   An order or a sandbox from anywhere else goes to its pay link.
 - Four minutes before each deadline, it adds one extension, at the price `bugnet_status` shows,
   while a tool call named the sandbox in the last 20 minutes. The bridge cannot see a running
-  command, so a long job counts only while your agent follows it with `bugnet_job`.
+  command, so a long job counts only while your agent follows it with `bugnet_job`. It runs on
+  your computer, so a laptop asleep with its lid closed misses it, and the sandbox ends at its
+  deadline.
 - It stops extending a sandbox when your agent calls `bugnet_stop`, a cap is reached, the sandbox
   reaches its longest time or ends, or a payment may have moved money but is not confirmed. The
   next result that names the sandbox says why.
