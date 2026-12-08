@@ -19,7 +19,10 @@ export function Limits() {
     const limitsId = useId();
     const buyId = useId();
     const limits = stats.data ? limitRows(stats.data.limits) : [];
-    const packages = stats.data?.packages ?? [];
+    // A package priced 0 has no machine that can take it now, and CPU sizes come before GPUs
+    const packages = (stats.data?.packages ?? [])
+        .filter((p) => p.priceMicros > 0)
+        .sort((a, b) => Number(a.gpu !== null) - Number(b.gpu !== null));
     const priceDecimals = alignedDecimals(packages.map((p) => p.priceMicros));
     return (
         <Band id="limits">
@@ -102,8 +105,10 @@ export function Limits() {
                                                     "phone:py-(--space-2) phone:whitespace-normal!",
                                                 )}
                                             >
-                                                {sizeText(p)
-                                                    .split(", ")
+                                                {[
+                                                    ...sizeText(p).split(", "),
+                                                    ...(p.gpu?.model ? [p.gpu.model] : []),
+                                                ]
                                                     .map((part) => part.replaceAll(" ", "\u00a0"))
                                                     .join(", ")}
                                             </td>

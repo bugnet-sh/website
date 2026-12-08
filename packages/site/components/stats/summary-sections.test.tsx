@@ -83,6 +83,27 @@ it("lists only the limits the feed sends, in the table's order", () => {
     expect(within(buy).getAllByText("4 vCPU, 16 GiB, 1 GPU 20 GiB")).toHaveLength(2);
 });
 
+it("sells only packages with a machine free, CPU first, each GPU named by its model", () => {
+    const data = summary("normal");
+    const cpu = { ...data.packages[0]!, id: "cpu", priceMicros: 1_000 };
+    const gpu = (id: string, model: string, priceMicros: number) => ({
+        ...cpu,
+        id,
+        vcpu: 4,
+        memoryMiB: 12_288,
+        gpu: { count: 1, memoryGiB: 24, model },
+        priceMicros,
+    });
+    const packages = [gpu("g1", "NVIDIA RTX 3090", 66_734), cpu, gpu("g0", "NVIDIA T4", 0)];
+    show({ ...data, packages }, <Limits />);
+    const table = screen.getByRole("table", { name: "What you can buy" });
+    const sizes = within(table)
+        .getAllByRole("row")
+        .slice(1)
+        .map((tr) => tr.querySelector("td")?.textContent?.replaceAll("\u00a0", " "));
+    expect(sizes).toEqual(["2 vCPU, 2 GiB", "4 vCPU, 12 GiB, 1 GPU 24 GiB, NVIDIA RTX 3090"]);
+});
+
 it("prices what you can buy exactly, in one column of lined-up decimals", () => {
     const data = summary("normal");
     const packages = data.packages.slice(0, 2).map((p, i) => ({
