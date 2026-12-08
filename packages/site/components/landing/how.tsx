@@ -85,15 +85,21 @@ const howSteps = (amount: string): Step[] => [
     },
     {
         title: "Pay",
-        text: "Pay in USDC on Solana, by link or from your wallet.",
+        text: "Pay in USDC on Solana at the link. The sandbox starts once you pay.",
+        // Claude Code's URL prompt, wrapped as a pane this narrow wraps it
         lines: [
-            entry(t("● "), t("Pay "), price(amount), money(" USDC"), t(" on Solana")),
-            on(t("  pay.bugnet.sh/o/ord_7Kq2")),
+            out(t("MCP server “bugnet” wants")),
+            out(t("to open a URL")),
+            out(m("Pay $"), price(amount), m(" USDC to start")),
+            out(m("your Bugnet sandbox")),
+            out(t("pay.bugnet.sh"), m("/o/ord_7Kq2")),
+            out(
+                { tone: "tool", text: "❯", cell: true },
+                { tone: "tool", text: " Accept" },
+                m("    Decline"),
+            ),
             blank,
-            prompt("Paid"),
-            blank,
-            call("ok", "bugnet_redeem", "(ord_7Kq2)"),
-            result(ok("paid"), m("  tx "), t("4vJ9…Kq2L")),
+            result(ok("Sandbox running")),
         ],
     },
     {

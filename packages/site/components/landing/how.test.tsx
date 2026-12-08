@@ -135,13 +135,14 @@ describe("How's terminals", () => {
                 ["print", "  2. No"],
             ],
             [
-                ["type", "● Pay 0.05 USDC on Solana"],
-                ["more", "  pay.bugnet.sh/o/ord_7Kq2"],
+                ["print", "MCP server “bugnet” wants"],
+                ["print", "to open a URL"],
+                ["print", "Pay $0.05 USDC to start"],
+                ["print", "your Bugnet sandbox"],
+                ["print", "pay.bugnet.sh/o/ord_7Kq2"],
+                ["print", "❯ Accept    Decline"],
                 ["print", ""],
-                ["type", "> Paid"],
-                ["print", ""],
-                ["type", "● bugnet_redeem(ord_7Kq2)"],
-                ["print", "  ⎿  paid  tx 4vJ9…Kq2L"],
+                ["print", "  ⎿  Sandbox running"],
             ],
             [
                 ["type", "● bugnet_exec(npm test)"],
@@ -158,7 +159,7 @@ describe("How's terminals", () => {
         expect(terminals.map((lines) => lines.map((line) => line.lead))).toEqual([
             [2, 2, 0, 2, 0, 0, 0],
             [2, 2, 2, 0, 0, 0, 0],
-            [2, 2, 0, 2, 0, 2, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
             [2, 0, 0, 0, 2, 0],
         ]);
     });
@@ -168,7 +169,7 @@ describe("How's terminals", () => {
         expect(terminals.map((lines) => typed(typing(lines)))).toEqual([
             START_MS + (6 + 22 + 19) * C + 3 * PAUSE_MS + 2 * LINE_MS,
             START_MS + (13 + 1 + 23 + 1 + 24) * C + PAUSE_MS + 2 * LINE_MS,
-            START_MS + (23 + 1 + 24 + 4 + 23) * C + 3 * PAUSE_MS,
+            START_MS + 5 * LINE_MS + PAUSE_MS,
             START_MS + (21 + 13) * C + 3 * PAUSE_MS + LINE_MS,
         ]);
     });
@@ -272,7 +273,7 @@ describe("HowPlayer stacked", () => {
         expect(playing(steps)).toEqual([false, false, true, false]);
         expect(view(steps[2]!)).toEqual(["█"]);
         vi.advanceTimersByTime(START_MS);
-        expect(view(steps[2]!)).toEqual(["● █"]);
+        expect(view(steps[2]!)).toEqual(["MCP server “bugnet” wants█"]);
 
         // The fourth comes into view while the third types, and waits its turn drawn
         see(observer, [fourth!]);
@@ -326,7 +327,7 @@ describe("How's price", () => {
         const text = container.textContent ?? "";
         expect(text).toContain("price  0.003355 USDC");
         expect(text).toContain('confirmPriceUsd: "0.003355")');
-        expect(text).toContain("● Pay 0.003355 USDC on Solana");
+        expect(text).toContain("Pay $0.003355 USDC to start");
         expect(text).not.toContain("0.05");
     });
 
